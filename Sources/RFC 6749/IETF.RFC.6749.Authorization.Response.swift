@@ -1,0 +1,39 @@
+extension IETF.RFC.`6749`.Authorization {
+
+    public struct Response: Hashable, Sendable {
+
+        public let code: Code
+
+        public let state: IETF.RFC.`6749`.State?
+
+        public let extensions: [IETF.RFC.`6749`.Parameter]
+
+        public init(
+            code: Code,
+            state: IETF.RFC.`6749`.State? = nil,
+            extensions: [IETF.RFC.`6749`.Parameter] = []
+        ) throws(IETF.RFC.`6749`.Error) {
+            try IETF.RFC.`6749`.Form.check(extensions: extensions, against: Self.names)
+            self.code = code
+            self.state = state
+            self.extensions = extensions
+        }
+    }
+}
+
+extension IETF.RFC.`6749`.Authorization.Response {
+
+    static let names: Set<String> = ["code", "state", "error", "error_description", "error_uri"]
+
+    public var parameters: [IETF.RFC.`6749`.Parameter] {
+        var parameters = [IETF.RFC.`6749`.Parameter(name: "code", value: code.rawValue)]
+        if let state {
+            parameters.append(.init(name: "state", value: state.rawValue))
+        }
+        return parameters + extensions
+    }
+
+    public var query: String {
+        IETF.RFC.`6749`.Form.encode(parameters)
+    }
+}
