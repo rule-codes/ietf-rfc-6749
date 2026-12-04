@@ -18,26 +18,27 @@ extension IETF.RFC.`6749`.Authorization.Redirect {
         let state = try form.defined["state"].map { value throws(IETF.RFC.`6749`.Error) in
             try IETF.RFC.`6749`.State(value)
         }
-        if let error = form.defined["error"] {
-            self = .error(
-                try IETF.RFC.`6749`.Authorization.Error(
-                    code: IETF.RFC.`6749`.Authorization.Error.Code(error),
-                    description: form.defined["error_description"],
-                    uri: form.defined["error_uri"].map { value throws(IETF.RFC.`6749`.Error) in
-                        try IETF.RFC.`6749`.Grammar.uri(value, parameter: "error_uri")
-                    },
-                    state: state
+        self =
+            if let error = form.defined["error"] {
+                .error(
+                    try IETF.RFC.`6749`.Authorization.Error(
+                        code: IETF.RFC.`6749`.Authorization.Error.Code(error),
+                        description: form.defined["error_description"],
+                        uri: form.defined["error_uri"].map { value throws(IETF.RFC.`6749`.Error) in
+                            try IETF.RFC.`6749`.Grammar.uri(value, parameter: "error_uri")
+                        },
+                        state: state
+                    )
                 )
-            )
-        } else {
-            self = .response(
-                try IETF.RFC.`6749`.Authorization.Response(
-                    code: IETF.RFC.`6749`.Authorization.Code(form.required("code")),
-                    state: state,
-                    extensions: form.extensions
+            } else {
+                .response(
+                    try IETF.RFC.`6749`.Authorization.Response(
+                        code: IETF.RFC.`6749`.Authorization.Code(form.required("code")),
+                        state: state,
+                        extensions: form.extensions
+                    )
                 )
-            )
-        }
+            }
     }
 
     public init(uri: IETF.RFC.`3986`.URI) throws(IETF.RFC.`6749`.Error) {

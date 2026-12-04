@@ -31,7 +31,7 @@ extension IETF.RFC.`6749`.Token {
 extension IETF.RFC.`6749`.Token.Error {
 
     public var json: IETF.RFC.`8259`.Object {
-        var object: IETF.RFC.`8259`.Object = ["error": .string(code.rawValue)]
+        var object: IETF.RFC.`8259`.Object = ["error": code.json]
         if let description {
             object["error_description"] = .string(description)
         }
@@ -46,11 +46,10 @@ extension IETF.RFC.`6749`.Token.Error {
     }
 
     public init(json object: IETF.RFC.`8259`.Object) throws(IETF.RFC.`6749`.Error) {
-        typealias JSON = IETF.RFC.`6749`.JSON
         try self.init(
-            code: Code(JSON.required(object, "error")),
-            description: JSON.string(object, "error_description"),
-            uri: JSON.string(object, "error_uri").map { value throws(IETF.RFC.`6749`.Error) in
+            code: Code(IETF.RFC.`6749`.JSON.required(object, "error")),
+            description: IETF.RFC.`6749`.JSON.string(object, "error_description"),
+            uri: IETF.RFC.`6749`.JSON.string(object, "error_uri").map { value throws(IETF.RFC.`6749`.Error) in
                 try IETF.RFC.`6749`.Grammar.uri(value, parameter: "error_uri")
             }
         )

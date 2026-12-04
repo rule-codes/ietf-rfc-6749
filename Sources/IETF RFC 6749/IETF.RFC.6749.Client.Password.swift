@@ -16,10 +16,8 @@ extension IETF.RFC.`6749`.Client {
 extension IETF.RFC.`6749`.Client.Password {
 
     public var basic: IETF.RFC.`7617`.Basic {
-        let userID = IETF.RFC.`6749`.Form.encode(identifier.rawValue)
-        let password = IETF.RFC.`6749`.Form.encode(secret.rawValue)
         do throws(IETF.RFC.`7617`.Basic.Error) {
-            return try IETF.RFC.`7617`.Basic(userID: userID, password: password)
+            return try IETF.RFC.`7617`.Basic(userID: identifier.formEncoded, password: secret.formEncoded)
         } catch {
             preconditionFailure("A form-encoded client identifier never holds a colon: \(error)")
         }
@@ -38,8 +36,8 @@ extension IETF.RFC.`6749`.Client.Password {
 
     public var parameters: [IETF.RFC.`6749`.Parameter] {
         [
-            IETF.RFC.`6749`.Parameter(name: "client_id", value: identifier.rawValue),
-            IETF.RFC.`6749`.Parameter(name: "client_secret", value: secret.rawValue),
+            identifier.parameter("client_id"),
+            secret.parameter("client_secret"),
         ]
     }
 }

@@ -1,20 +1,15 @@
-import RFC_6749
+import IETF_RFC_6749
 import Testing
 
-enum `IETF.RFC.6749 Tests` {}
-
-extension `IETF.RFC.6749 Tests` {
-    @Suite
-    struct `RFC 6749 Tests` {
-        @Suite struct `RFC Example` {}
-        @Suite struct Unit {}
-        @Suite struct `Edge Case` {}
-    }
+@Suite
+struct `IETF.RFC.6749 Tests` {
+    @Suite struct Unit {}
+    @Suite struct `Edge Case` {}
 }
 
 extension `IETF.RFC.6749 Tests` {
 
-    static func uri(_ string: String) throws -> IETF.RFC.`3986`.URI {
+    static func uri(_ string: String) throws(IETF.RFC.`3986`.Error) -> IETF.RFC.`3986`.URI {
         try IETF.RFC.`3986`.URI(string)
     }
 
@@ -25,7 +20,7 @@ extension `IETF.RFC.6749 Tests` {
 
 // MARK: - RFC 6749 examples
 
-extension `IETF.RFC.6749 Tests`.`RFC 6749 Tests`.`RFC Example` {
+extension `IETF.RFC.6749 Tests`.Unit {
 
     @Test
     func `4.1.1 authorization request is read from the RFC query`() throws {
@@ -193,7 +188,7 @@ extension `IETF.RFC.6749 Tests`.`RFC 6749 Tests`.`RFC Example` {
 
 // MARK: - Unit
 
-extension `IETF.RFC.6749 Tests`.`RFC 6749 Tests`.Unit {
+extension `IETF.RFC.6749 Tests`.Unit {
 
     @Test
     func `an error redirect with a description and URI is read`() throws {
@@ -315,7 +310,7 @@ extension `IETF.RFC.6749 Tests`.`RFC 6749 Tests`.Unit {
 
 // MARK: - Edge cases
 
-extension `IETF.RFC.6749 Tests`.`RFC 6749 Tests`.`Edge Case` {
+extension `IETF.RFC.6749 Tests`.`Edge Case` {
 
     @Test
     func `a repeated parameter is refused`() {

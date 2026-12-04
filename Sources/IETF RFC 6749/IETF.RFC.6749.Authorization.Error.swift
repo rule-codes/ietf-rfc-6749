@@ -35,7 +35,7 @@ extension IETF.RFC.`6749`.Authorization {
 extension IETF.RFC.`6749`.Authorization.Error {
 
     public var parameters: [IETF.RFC.`6749`.Parameter] {
-        var parameters = [IETF.RFC.`6749`.Parameter(name: "error", value: code.rawValue)]
+        var parameters = [code.parameter("error")]
         if let description {
             parameters.append(.init(name: "error_description", value: description))
         }
@@ -43,7 +43,7 @@ extension IETF.RFC.`6749`.Authorization.Error {
             parameters.append(.init(name: "error_uri", value: uri.value))
         }
         if let state {
-            parameters.append(.init(name: "state", value: state.rawValue))
+            parameters.append(state.parameter("state"))
         }
         return parameters
     }

@@ -35,3 +35,17 @@ extension IETF.RFC.`6749`.Scope {
 extension IETF.RFC.`6749`.Scope: CustomStringConvertible {
     public var description: String { rawValue }
 }
+
+extension IETF.RFC.`6749`.Scope {
+
+    func parameter(_ name: String) -> IETF.RFC.`6749`.Parameter {
+        IETF.RFC.`6749`.Parameter(name: name, value: rawValue)
+    }
+}
+
+extension IETF.RFC.`6749`.Scope {
+
+    var json: IETF.RFC.`8259`.Value {
+        .string(rawValue)
+    }
+}

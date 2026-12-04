@@ -25,17 +25,31 @@ extension IETF.RFC.`6749`.Token.Kind {
     public static let bearer = Self(__unchecked: "Bearer")
 }
 
+extension IETF.RFC.`6749`.Token.Kind {
+
+    var folded: String {
+        rawValue.lowercased()
+    }
+}
+
 extension IETF.RFC.`6749`.Token.Kind: Hashable {
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.rawValue.lowercased() == rhs.rawValue.lowercased()
+        lhs.folded == rhs.folded
     }
 
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(rawValue.lowercased())
+        hasher.combine(folded)
     }
 }
 
 extension IETF.RFC.`6749`.Token.Kind: CustomStringConvertible {
     public var description: String { rawValue }
+}
+
+extension IETF.RFC.`6749`.Token.Kind {
+
+    var json: IETF.RFC.`8259`.Value {
+        .string(rawValue)
+    }
 }

@@ -19,3 +19,10 @@ extension IETF.RFC.`6749`.Authorization {
 extension IETF.RFC.`6749`.Authorization.Code: CustomStringConvertible {
     public var description: String { rawValue }
 }
+
+extension IETF.RFC.`6749`.Authorization.Code {
+
+    func parameter(_ name: String) -> IETF.RFC.`6749`.Parameter {
+        IETF.RFC.`6749`.Parameter(name: name, value: rawValue)
+    }
+}

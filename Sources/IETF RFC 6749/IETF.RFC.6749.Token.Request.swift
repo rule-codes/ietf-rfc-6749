@@ -36,13 +36,13 @@ extension IETF.RFC.`6749`.Token.Request {
     public var parameters: [IETF.RFC.`6749`.Parameter] {
         var parameters = [
             IETF.RFC.`6749`.Parameter(name: "grant_type", value: "authorization_code"),
-            IETF.RFC.`6749`.Parameter(name: "code", value: code.rawValue),
+            code.parameter("code"),
         ]
         if let redirectURI {
             parameters.append(.init(name: "redirect_uri", value: redirectURI.value))
         }
         if let clientID {
-            parameters.append(.init(name: "client_id", value: clientID.rawValue))
+            parameters.append(clientID.parameter("client_id"))
         }
         return parameters + extensions
     }

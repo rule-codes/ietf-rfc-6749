@@ -38,16 +38,16 @@ extension IETF.RFC.`6749`.Authorization.Request {
     public var parameters: [IETF.RFC.`6749`.Parameter] {
         var parameters = [
             IETF.RFC.`6749`.Parameter(name: "response_type", value: "code"),
-            IETF.RFC.`6749`.Parameter(name: "client_id", value: clientID.rawValue),
+            clientID.parameter("client_id"),
         ]
         if let redirectURI {
             parameters.append(.init(name: "redirect_uri", value: redirectURI.value))
         }
         if let scope {
-            parameters.append(.init(name: "scope", value: scope.rawValue))
+            parameters.append(scope.parameter("scope"))
         }
         if let state {
-            parameters.append(.init(name: "state", value: state.rawValue))
+            parameters.append(state.parameter("state"))
         }
         return parameters + extensions
     }
@@ -58,7 +58,7 @@ extension IETF.RFC.`6749`.Authorization.Request {
 
     public func uri(endpoint: IETF.RFC.`3986`.URI) -> IETF.RFC.`3986`.URI {
         let base = endpoint.fragment == nil ? endpoint : endpoint.settingFragment(nil)
-        let separator = base.query.map { $0.rawValue.isEmpty ? "" : "&" } ?? "?"
+        let separator = base.query.map { $0.description.isEmpty ? "" : "&" } ?? "?"
         return IETF.RFC.`3986`.URI(unchecked: base.value + separator + query)
     }
 }

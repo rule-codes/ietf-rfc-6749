@@ -1,13 +1,13 @@
-extension IETF.RFC.`6749` {
+extension IETF.RFC.`6749`.Token {
 
-    public struct State: Hashable, Sendable {
+    public struct Access: Hashable, Sendable {
 
         public let rawValue: String
 
         public init(_ rawValue: String) throws(IETF.RFC.`6749`.Error) {
             try IETF.RFC.`6749`.Grammar.check(
                 rawValue,
-                parameter: "state",
+                parameter: "access_token",
                 grammar: "VSCHAR",
                 IETF.RFC.`6749`.Grammar.isVSCHAR
             )
@@ -16,6 +16,13 @@ extension IETF.RFC.`6749` {
     }
 }
 
-extension IETF.RFC.`6749`.State: CustomStringConvertible {
+extension IETF.RFC.`6749`.Token.Access: CustomStringConvertible {
     public var description: String { rawValue }
+}
+
+extension IETF.RFC.`6749`.Token.Access {
+
+    var json: IETF.RFC.`8259`.Value {
+        .string(rawValue)
+    }
 }

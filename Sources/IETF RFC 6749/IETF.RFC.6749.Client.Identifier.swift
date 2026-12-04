@@ -20,3 +20,14 @@ extension IETF.RFC.`6749`.Client {
 extension IETF.RFC.`6749`.Client.Identifier: CustomStringConvertible {
     public var description: String { rawValue }
 }
+
+extension IETF.RFC.`6749`.Client.Identifier {
+
+    func parameter(_ name: String) -> IETF.RFC.`6749`.Parameter {
+        IETF.RFC.`6749`.Parameter(name: name, value: rawValue)
+    }
+
+    var formEncoded: String {
+        IETF.RFC.`6749`.Form.encode(rawValue)
+    }
+}

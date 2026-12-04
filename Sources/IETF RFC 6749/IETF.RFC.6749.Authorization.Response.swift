@@ -26,9 +26,9 @@ extension IETF.RFC.`6749`.Authorization.Response {
     static let names: Set<String> = ["code", "state", "error", "error_description", "error_uri"]
 
     public var parameters: [IETF.RFC.`6749`.Parameter] {
-        var parameters = [IETF.RFC.`6749`.Parameter(name: "code", value: code.rawValue)]
+        var parameters = [code.parameter("code")]
         if let state {
-            parameters.append(.init(name: "state", value: state.rawValue))
+            parameters.append(state.parameter("state"))
         }
         return parameters + extensions
     }
