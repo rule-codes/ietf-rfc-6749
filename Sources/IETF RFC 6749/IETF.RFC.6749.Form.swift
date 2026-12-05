@@ -1,4 +1,4 @@
-internal import WHATWG_Form_URL_Encoded
+internal import WHATWG_URL_Form_Encoding
 
 extension IETF.RFC.`6749` {
 

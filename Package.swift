@@ -26,10 +26,10 @@ let package = Package(
             name: "IETF RFC 6749",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
-                .product(name: "RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "RFC 7617", package: "ietf-rfc-7617"),
-                .product(name: "RFC 8259", package: "ietf-rfc-8259"),
-                .product(name: "WHATWG Form URL Encoded", package: "whatwg-url"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 7617", package: "ietf-rfc-7617"),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "WHATWG URL Form Encoding", package: "whatwg-url"),
             ]
         ),
         .testTarget(
