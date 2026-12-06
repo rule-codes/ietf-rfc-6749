@@ -4,7 +4,7 @@ extension IETF.RFC.`6749`.Authorization {
 
         case response(Response)
 
-        case error(Error)
+        case error(IETF.RFC.`6749`.Authorization.Error)
     }
 }
 
