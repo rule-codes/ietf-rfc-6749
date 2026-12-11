@@ -18,8 +18,6 @@ extension `IETF.RFC.6749 Tests` {
     }
 }
 
-// MARK: - RFC 6749 examples
-
 extension `IETF.RFC.6749 Tests`.Unit {
 
     @Test
@@ -186,8 +184,6 @@ extension `IETF.RFC.6749 Tests`.Unit {
     }
 }
 
-// MARK: - Unit
-
 extension `IETF.RFC.6749 Tests`.Unit {
 
     @Test
@@ -307,8 +303,6 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(redirect.state == nil)
     }
 }
-
-// MARK: - Edge cases
 
 extension `IETF.RFC.6749 Tests`.`Edge Case` {
 
