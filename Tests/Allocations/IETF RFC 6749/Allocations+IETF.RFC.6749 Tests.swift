@@ -8,7 +8,9 @@
         @Test
         func `IETF.RFC.6749.Scope.init(_:) keeps its tokens`() {
             Self.record("IETF.RFC.`6749`.Scope.init(_:)", expected: 1) {
-                Benchmark.consume(try? IETF.RFC.`6749`.Scope("read"))
+                do throws(IETF.RFC.`6749`.Error) {
+                    Benchmark.consume(try IETF.RFC.`6749`.Scope("read"))
+                } catch {}
             }
         }
 
@@ -17,7 +19,9 @@
         @Test
         func `IETF.RFC.6749.Authorization.Redirect.init(query:) parses the form`() {
             Self.record("IETF.RFC.`6749`.Authorization.Redirect.init(query:)", expected: 22) {
-                Benchmark.consume(try? IETF.RFC.`6749`.Authorization.Redirect(query: "code=abc&state=xyz"))
+                do throws(IETF.RFC.`6749`.Error) {
+                    Benchmark.consume(try IETF.RFC.`6749`.Authorization.Redirect(query: "code=abc&state=xyz"))
+                } catch {}
             }
         }
 
@@ -26,7 +30,9 @@
         @Test
         func `IETF.RFC.6749.Authorization.Request.init(query:) parses the form`() {
             Self.record("IETF.RFC.`6749`.Authorization.Request.init(query:)", expected: 22) {
-                Benchmark.consume(try? IETF.RFC.`6749`.Authorization.Request(query: "response_type=code&client_id=c"))
+                do throws(IETF.RFC.`6749`.Error) {
+                    Benchmark.consume(try IETF.RFC.`6749`.Authorization.Request(query: "response_type=code&client_id=c"))
+                } catch {}
             }
         }
 
@@ -35,7 +41,9 @@
         @Test
         func `IETF.RFC.6749.Token.Request.init(body:) parses the form`() {
             Self.record("IETF.RFC.`6749`.Token.Request.init(body:)", expected: 24) {
-                Benchmark.consume(try? IETF.RFC.`6749`.Token.Request(body: "grant_type=authorization_code&code=abc"))
+                do throws(IETF.RFC.`6749`.Error) {
+                    Benchmark.consume(try IETF.RFC.`6749`.Token.Request(body: "grant_type=authorization_code&code=abc"))
+                } catch {}
             }
         }
     }
