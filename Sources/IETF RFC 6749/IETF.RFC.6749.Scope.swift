@@ -41,7 +41,7 @@ extension IETF.RFC.`6749`.Scope: CustomStringConvertible {
 
 extension IETF.RFC.`6749`.Scope {
 
-    func parameter(_ name: String) -> IETF.RFC.`6749`.Parameter {
+    public func parameter(_ name: String) -> IETF.RFC.`6749`.Parameter {
         IETF.RFC.`6749`.Parameter(name: name, value: rawValue)
     }
 }
