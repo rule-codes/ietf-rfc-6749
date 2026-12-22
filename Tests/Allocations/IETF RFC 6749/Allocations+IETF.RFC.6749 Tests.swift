@@ -7,7 +7,7 @@
         // CEILING: The scope keeps its tokens in one array.
         @Test
         func `IETF.RFC.6749.Scope.init(_:) keeps its tokens`() {
-            Self.record("IETF.RFC.`6749`.Scope.init(_:)", expected: 1) {
+            Self.record("IETF.RFC.`6749`.Scope.init(_: String)", expected: 1) {
                 do throws(IETF.RFC.`6749`.Error) {
                     Benchmark.consume(try IETF.RFC.`6749`.Scope("read"))
                 } catch {}
