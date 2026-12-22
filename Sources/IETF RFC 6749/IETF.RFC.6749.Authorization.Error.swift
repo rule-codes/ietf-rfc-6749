@@ -1,6 +1,6 @@
 extension IETF.RFC.`6749`.Authorization {
 
-    public struct Error: Swift::Error, Hashable, Sendable {
+    public struct Error: Swift::Error, Hashable {
 
         public let code: Code
 

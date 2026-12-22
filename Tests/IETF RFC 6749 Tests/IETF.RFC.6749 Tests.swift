@@ -399,3 +399,40 @@ extension `IETF.RFC.6749 Tests`.`Edge Case` {
         }
     }
 }
+
+extension `IETF.RFC.6749 Tests`.Unit {
+
+    @Test
+    func `each value writes the wire text it was read from`() throws {
+        #expect(try IETF.RFC.`6749`.Authorization.Code("SplxlOBeZQQYbYS6WxSbIA").description == "SplxlOBeZQQYbYS6WxSbIA")
+        #expect(try IETF.RFC.`6749`.Authorization.Error.Code("access_denied").description == "access_denied")
+        #expect(try IETF.RFC.`6749`.Client.Identifier("s6BhdRkqt3").description == "s6BhdRkqt3")
+        #expect(try IETF.RFC.`6749`.Scope.Token("read").description == "read")
+        #expect(try IETF.RFC.`6749`.Scope("read write").description == "read write")
+        #expect(try IETF.RFC.`6749`.State("xyz").description == "xyz")
+        #expect(try IETF.RFC.`6749`.Token.Access("2YotnFZFEjr1zCsicMWpAA").description == "2YotnFZFEjr1zCsicMWpAA")
+        #expect(try IETF.RFC.`6749`.Token.Error.Code("invalid_grant").description == "invalid_grant")
+        #expect(try IETF.RFC.`6749`.Token.Kind("Bearer").description == "Bearer")
+        #expect(try IETF.RFC.`6749`.Token.Refresh("tGzv3JOkF0XG5Qx2TlKWIA").description == "tGzv3JOkF0XG5Qx2TlKWIA")
+    }
+
+    @Test
+    func `5.1 a token response writes its scope and reads it back`() throws {
+        let response = try IETF.RFC.`6749`.Token.Response(
+            accessToken: try .init("2YotnFZFEjr1zCsicMWpAA"),
+            tokenType: .bearer,
+            scope: try .init("read write")
+        )
+        #expect(try IETF.RFC.`6749`.Token.Response(decoding: response.encoded()) == response)
+    }
+}
+
+extension `IETF.RFC.6749 Tests`.`Edge Case` {
+
+    @Test
+    func `a redirect or request URI without a query is refused`() throws {
+        let uri = try `IETF.RFC.6749 Tests`.uri("https://client.example.com/cb")
+        #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.Authorization.Redirect(uri: uri) }
+        #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.Authorization.Request(uri: uri) }
+    }
+}

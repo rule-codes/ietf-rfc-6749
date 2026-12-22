@@ -1,6 +1,6 @@
 extension IETF.RFC.`6749` {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case missingParameter(String)
 
@@ -34,3 +34,5 @@ extension IETF.RFC.`6749`.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`6749`.Error: Swift.Hashable {}

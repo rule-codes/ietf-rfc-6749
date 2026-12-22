@@ -17,7 +17,7 @@ extension IETF.RFC.`6749`.Scope {
 
     public init(_ rawValue: String) throws(IETF.RFC.`6749`.Error) {
         var tokens: [Token] = []
-        var rest = rawValue[...]
+        var rest = rawValue[rawValue.startIndex...]
         while let space = rest.firstIndex(of: " ") {
             tokens.append(try Token(String(rest[..<space])))
             rest = rest[rest.index(after: space)...]
