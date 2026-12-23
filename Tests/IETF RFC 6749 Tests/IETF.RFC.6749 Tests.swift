@@ -436,3 +436,15 @@ extension `IETF.RFC.6749 Tests`.`Edge Case` {
         #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.Authorization.Request(uri: uri) }
     }
 }
+
+extension `IETF.RFC.6749 Tests`.Unit {
+
+    @Test
+    func `a response reads the same from bytes with and without contiguous storage`() throws {
+        let bytes = Array(#"{"access_token":"a","token_type":"Bearer"}"#.utf8)
+        #expect(
+            try IETF.RFC.`6749`.Token.Response(decoding: bytes)
+                == IETF.RFC.`6749`.Token.Response(decoding: bytes.lazy.map { $0 })
+        )
+    }
+}

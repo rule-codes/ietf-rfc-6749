@@ -10,14 +10,27 @@ extension IETF.RFC.`6749`.JSON {
     static func object(
         decoding bytes: some Swift::Sequence<UInt8>
     ) throws(IETF.RFC.`6749`.Error) -> IETF.RFC.`8259`.Object {
+        let parsed =
+            bytes.withContiguousStorageIfAvailable { unsafe value($0) }
+            ?? Array(bytes).withUnsafeBufferPointer { unsafe value($0) }
         let value: IETF.RFC.`8259`.Value
         do throws(IETF.RFC.`8259`.Error) {
-            value = try IETF.RFC.`8259`.Decode.parse(bytes.map { Byte(bitPattern: $0) })
+            value = try parsed.get()
         } catch {
             throw .invalidJSON(error)
         }
         guard let object = value.object else { throw .notAnObject }
         return object
+    }
+
+    private static func value(
+        _ bytes: UnsafeBufferPointer<UInt8>
+    ) -> Result<IETF.RFC.`8259`.Value, IETF.RFC.`8259`.Error> {
+        unsafe bytes.withMemoryRebound(to: Byte.self) { buffer in
+            Result { () throws(IETF.RFC.`8259`.Error) in
+                try IETF.RFC.`8259`.Decode.parse(unsafe buffer.span)
+            }
+        }
     }
 
     static func string(
