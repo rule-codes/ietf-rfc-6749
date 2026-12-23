@@ -22,6 +22,10 @@ extension IETF.RFC.`6749`.Token.Refresh: CustomStringConvertible {
 
 extension IETF.RFC.`6749`.Token.Refresh {
 
+    func parameter(_ name: String) -> IETF.RFC.`6749`.Parameter {
+        IETF.RFC.`6749`.Parameter(name: name, value: rawValue)
+    }
+
     var json: IETF.RFC.`8259`.Value {
         .string(rawValue)
     }
