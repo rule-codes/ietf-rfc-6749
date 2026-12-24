@@ -35,6 +35,22 @@ extension IETF.RFC.`6749`.Token.Error.Code {
     public static let invalidScope = Self(__unchecked: "invalid_scope")
 }
 
+extension IETF.RFC.`6749`.Token.Error.Code {
+
+    init(refusing error: IETF.RFC.`6749`.Error) {
+        self =
+            switch error {
+            case .unsupportedGrantType: .unsupportedGrantType
+            case .invalidParameter("scope", _): .invalidScope
+            case .invalidParameter("Authorization", _): .invalidClient
+
+            case .missingParameter, .repeatedParameter, .invalidParameter, .invalidJSON, .notAnObject,
+                .multipleAuthentication:
+                .invalidRequest
+            }
+    }
+}
+
 extension IETF.RFC.`6749`.Token.Error.Code: CustomStringConvertible {
     public var description: String { rawValue }
 }

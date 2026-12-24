@@ -28,8 +28,9 @@ struct `IETF.RFC.6749.Token.Refresh.Request Tests` {
     }
 
     @Test
-    func `another grant, a missing token and a repeated parameter are refused`() {
-        #expect(throws: IETF.RFC.`6749`.Error.invalidParameter("grant_type", reason: "must be 'refresh_token', found 'password'")) {
+    func `another grant, a missing token and a repeated parameter are refused`() throws {
+        let password = try IETF.RFC.`6749`.Authorization.Grant.Kind("password")
+        #expect(throws: IETF.RFC.`6749`.Error.unsupportedGrantType(password)) {
             try IETF.RFC.`6749`.Token.Refresh.Request(body: "grant_type=password&refresh_token=r")
         }
         #expect(throws: IETF.RFC.`6749`.Error.missingParameter("refresh_token")) {

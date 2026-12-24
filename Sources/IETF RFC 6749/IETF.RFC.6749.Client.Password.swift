@@ -41,3 +41,31 @@ extension IETF.RFC.`6749`.Client.Password {
         ]
     }
 }
+
+extension IETF.RFC.`6749`.Client.Password {
+
+    public init?(body: String) throws(IETF.RFC.`6749`.Error) {
+        let form = try IETF.RFC.`6749`.Form(decoding: body, defined: ["client_id", "client_secret"])
+        guard let secret = form.defined["client_secret"] else { return nil }
+        self.init(
+            identifier: try IETF.RFC.`6749`.Client.Identifier(form.required("client_id")),
+            secret: try IETF.RFC.`6749`.Client.Secret(secret)
+        )
+    }
+
+    func joined(
+        to request: [IETF.RFC.`6749`.Parameter]
+    ) throws(IETF.RFC.`6749`.Error) -> [IETF.RFC.`6749`.Parameter] {
+        var joined = request
+        for parameter in parameters {
+            guard let present = request.first(where: { $0.name == parameter.name }) else {
+                joined.append(parameter)
+                continue
+            }
+            guard parameter.name == "client_id", present == parameter else {
+                throw .repeatedParameter(parameter.name)
+            }
+        }
+        return joined
+    }
+}

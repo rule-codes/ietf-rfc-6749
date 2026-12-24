@@ -11,6 +11,10 @@ extension IETF.RFC.`6749` {
         case invalidJSON(IETF.RFC.`8259`.Error)
 
         case notAnObject
+
+        case multipleAuthentication
+
+        case unsupportedGrantType(IETF.RFC.`6749`.Authorization.Grant.Kind)
     }
 }
 
@@ -31,6 +35,12 @@ extension IETF.RFC.`6749`.Error: CustomStringConvertible {
 
         case .notAnObject:
             return "The JSON text is not an object"
+
+        case .multipleAuthentication:
+            return "More than one method of client authentication is used"
+
+        case .unsupportedGrantType(let kind):
+            return "Unsupported grant type '\(kind)'"
         }
     }
 }

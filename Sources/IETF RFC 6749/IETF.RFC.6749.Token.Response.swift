@@ -1,3 +1,5 @@
+public import IETF_RFC_9110
+
 extension IETF.RFC.`6749`.Token {
 
     public struct Response: Hashable, Sendable {
@@ -22,10 +24,7 @@ extension IETF.RFC.`6749`.Token {
             scope: IETF.RFC.`6749`.Scope? = nil,
             extensions: IETF.RFC.`8259`.Object = [:]
         ) throws(IETF.RFC.`6749`.Error) {
-            for key in extensions.keys {
-                guard !Self.names.contains(key) else { throw .repeatedParameter(key) }
-                try IETF.RFC.`6749`.Grammar.name(key)
-            }
+            try IETF.RFC.`6749`.JSON.check(extensions: extensions, against: Self.names)
             if let expiresIn {
                 guard expiresIn >= .zero, expiresIn.components.attoseconds == 0 else {
                     throw .invalidParameter("expires_in", reason: "must be a whole number of seconds, not negative")
@@ -46,6 +45,12 @@ extension IETF.RFC.`6749`.Token.Response {
     static let names: Set<String> = ["access_token", "token_type", "expires_in", "refresh_token", "scope"]
 
     public static let contentType = "application/json;charset=UTF-8"
+
+    public static var status: IETF.RFC.`9110`.Status { .ok }
+
+    public static var fields: [IETF.RFC.`9110`.Field] {
+        IETF.RFC.`6749`.JSON.fields
+    }
 
     public var json: IETF.RFC.`8259`.Object {
         var object: IETF.RFC.`8259`.Object = [
@@ -72,6 +77,7 @@ extension IETF.RFC.`6749`.Token.Response {
     }
 
     public init(json object: IETF.RFC.`8259`.Object) throws(IETF.RFC.`6749`.Error) {
+        try IETF.RFC.`6749`.JSON.check(unrepeated: object, Self.names)
         var expiresIn: Duration?
         if let value = object["expires_in"], !value.isNull {
             guard let seconds = value.number?.int64, seconds >= 0 else {
@@ -89,7 +95,7 @@ extension IETF.RFC.`6749`.Token.Response {
             scope: IETF.RFC.`6749`.JSON.string(object, "scope").map { value throws(IETF.RFC.`6749`.Error) in
                 try IETF.RFC.`6749`.Scope(value)
             },
-            extensions: IETF.RFC.`8259`.Object(object.filter { !Self.names.contains($0.key) && IETF.RFC.`6749`.Grammar.isName($0.key) })
+            extensions: IETF.RFC.`6749`.JSON.extensions(of: object, besides: Self.names)
         )
     }
 

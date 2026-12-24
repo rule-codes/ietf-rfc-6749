@@ -37,10 +37,6 @@ extension IETF.RFC.`6749`.Authorization.Grant.Kind {
     func parameter(_ name: String) -> IETF.RFC.`6749`.Parameter {
         IETF.RFC.`6749`.Parameter(name: name, value: rawValue)
     }
-
-    func isWritten(as text: String) -> Bool {
-        rawValue == text
-    }
 }
 
 extension IETF.RFC.`6749`.Authorization.Grant.Kind: CustomStringConvertible {

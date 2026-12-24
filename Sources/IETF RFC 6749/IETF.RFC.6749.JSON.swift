@@ -1,4 +1,5 @@
 internal import Byte
+internal import IETF_RFC_9110
 
 extension IETF.RFC.`6749` {
 
@@ -50,6 +51,38 @@ extension IETF.RFC.`6749`.JSON {
     ) throws(IETF.RFC.`6749`.Error) -> String {
         guard let string = try string(object, name) else { throw .missingParameter(name) }
         return string
+    }
+
+    static func check(
+        unrepeated object: IETF.RFC.`8259`.Object,
+        _ names: Set<String>
+    ) throws(IETF.RFC.`6749`.Error) {
+        if let name = object.repeatedNames.first(where: names.contains) { throw .repeatedParameter(name) }
+    }
+
+    static func check(
+        extensions: IETF.RFC.`8259`.Object,
+        against names: Set<String>
+    ) throws(IETF.RFC.`6749`.Error) {
+        for key in extensions.keys {
+            guard !names.contains(key) else { throw .repeatedParameter(key) }
+            try IETF.RFC.`6749`.Grammar.name(key)
+        }
+    }
+
+    static func extensions(
+        of object: IETF.RFC.`8259`.Object,
+        besides names: Set<String>
+    ) -> IETF.RFC.`8259`.Object {
+        IETF.RFC.`8259`.Object(object.filter { !names.contains($0.key) && IETF.RFC.`6749`.Grammar.isName($0.key) })
+    }
+
+    static var fields: [IETF.RFC.`9110`.Field] {
+        [
+            IETF.RFC.`9110`.Field(name: .contentType, value: .init(unchecked: IETF.RFC.`6749`.Token.Response.contentType)),
+            IETF.RFC.`9110`.Field(name: .cacheControl, value: .init(unchecked: "no-store")),
+            IETF.RFC.`9110`.Field(name: .pragma, value: .init(unchecked: "no-cache")),
+        ]
     }
 
     static func encode(_ object: IETF.RFC.`8259`.Object) -> [UInt8] {

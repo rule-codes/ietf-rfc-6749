@@ -24,8 +24,9 @@ struct `IETF.RFC.6749.Client.Request Tests` {
     }
 
     @Test
-    func `another grant and a repeated parameter are refused`() {
-        #expect(throws: IETF.RFC.`6749`.Error.invalidParameter("grant_type", reason: "must be 'client_credentials', found 'password'")) {
+    func `another grant and a repeated parameter are refused`() throws {
+        let password = try IETF.RFC.`6749`.Authorization.Grant.Kind("password")
+        #expect(throws: IETF.RFC.`6749`.Error.unsupportedGrantType(password)) {
             try IETF.RFC.`6749`.Client.Request(body: "grant_type=password")
         }
         #expect(throws: IETF.RFC.`6749`.Error.repeatedParameter("client_id")) {

@@ -44,11 +44,17 @@ extension IETF.RFC.`6749`.Client.Request {
         IETF.RFC.`6749`.Form.encode(parameters)
     }
 
+    public func body(
+        authenticating password: IETF.RFC.`6749`.Client.Password
+    ) throws(IETF.RFC.`6749`.Error) -> String {
+        IETF.RFC.`6749`.Form.encode(try password.joined(to: parameters))
+    }
+
     public init(body: String) throws(IETF.RFC.`6749`.Error) {
         let form = try IETF.RFC.`6749`.Form(decoding: body, defined: Self.names)
         let grantType = try form.required("grant_type")
-        guard IETF.RFC.`6749`.Authorization.Grant.Kind.clientCredentials.isWritten(as: grantType) else {
-            throw .invalidParameter("grant_type", reason: "must be 'client_credentials', found '\(grantType)'")
+        guard grantType == IETF.RFC.`6749`.Authorization.Grant.Kind.clientCredentials.rawValue else {
+            throw .unsupportedGrantType(try IETF.RFC.`6749`.Authorization.Grant.Kind(grantType))
         }
         try self.init(
             scope: form.defined["scope"].map { value throws(IETF.RFC.`6749`.Error) in
