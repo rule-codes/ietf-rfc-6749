@@ -1,6 +1,6 @@
 extension IETF.RFC.`6749` {
 
-    public struct Scope: Hashable, Sendable {
+    public struct Scope: Sendable {
 
         public let tokens: [Token]
 
@@ -32,6 +32,17 @@ extension IETF.RFC.`6749`.Scope {
 
     public func contains(_ token: Token) -> Bool {
         tokens.contains(token)
+    }
+}
+
+extension IETF.RFC.`6749`.Scope: Hashable {
+
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        Set(lhs.tokens) == Set(rhs.tokens)
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(Set(tokens))
     }
 }
 

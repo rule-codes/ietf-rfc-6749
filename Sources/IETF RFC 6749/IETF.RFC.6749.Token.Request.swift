@@ -35,7 +35,7 @@ extension IETF.RFC.`6749`.Token.Request {
 
     public var parameters: [IETF.RFC.`6749`.Parameter] {
         var parameters = [
-            IETF.RFC.`6749`.Parameter(name: "grant_type", value: "authorization_code"),
+            IETF.RFC.`6749`.Authorization.Grant.Kind.authorizationCode.parameter("grant_type"),
             code.parameter("code"),
         ]
         if let redirectURI {
@@ -54,7 +54,7 @@ extension IETF.RFC.`6749`.Token.Request {
     public init(body: String) throws(IETF.RFC.`6749`.Error) {
         let form = try IETF.RFC.`6749`.Form(decoding: body, defined: Self.names)
         let grantType = try form.required("grant_type")
-        guard grantType == "authorization_code" else {
+        guard IETF.RFC.`6749`.Authorization.Grant.Kind.authorizationCode.isWritten(as: grantType) else {
             throw .invalidParameter(
                 "grant_type",
                 reason: "must be 'authorization_code', found '\(grantType)'"

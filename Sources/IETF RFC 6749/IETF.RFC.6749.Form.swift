@@ -34,7 +34,7 @@ extension IETF.RFC.`6749`.Form {
             if names.contains(name) {
                 guard defined[name] == nil else { throw .repeatedParameter(name) }
                 defined[name] = value
-            } else {
+            } else if IETF.RFC.`6749`.Grammar.isName(name) {
                 extensions.append(IETF.RFC.`6749`.Parameter(name: name, value: value))
             }
         }
@@ -50,8 +50,9 @@ extension IETF.RFC.`6749`.Form {
         extensions: [IETF.RFC.`6749`.Parameter],
         against names: Set<String>
     ) throws(IETF.RFC.`6749`.Error) {
-        for parameter in extensions where names.contains(parameter.name) {
-            throw .repeatedParameter(parameter.name)
+        for parameter in extensions {
+            guard !names.contains(parameter.name) else { throw .repeatedParameter(parameter.name) }
+            try IETF.RFC.`6749`.Grammar.name(parameter.name)
         }
     }
 }

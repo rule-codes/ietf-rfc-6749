@@ -37,7 +37,7 @@ extension IETF.RFC.`6749`.Authorization.Request {
 
     public var parameters: [IETF.RFC.`6749`.Parameter] {
         var parameters = [
-            IETF.RFC.`6749`.Parameter(name: "response_type", value: "code"),
+            IETF.RFC.`6749`.Authorization.Response.Kind.code.parameter("response_type"),
             clientID.parameter("client_id"),
         ]
         if let redirectURI {
@@ -68,7 +68,7 @@ extension IETF.RFC.`6749`.Authorization.Request {
     public init(query: String) throws(IETF.RFC.`6749`.Error) {
         let form = try IETF.RFC.`6749`.Form(decoding: query, defined: Self.names)
         let responseType = try form.required("response_type")
-        guard responseType == "code" else {
+        guard IETF.RFC.`6749`.Authorization.Response.Kind.code.isWritten(as: responseType) else {
             throw .invalidParameter("response_type", reason: "must be 'code', found '\(responseType)'")
         }
         try self.init(

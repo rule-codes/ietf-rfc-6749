@@ -5,12 +5,7 @@ extension IETF.RFC.`6749`.Token {
         public let rawValue: String
 
         public init(_ rawValue: String) throws(IETF.RFC.`6749`.Error) {
-            try IETF.RFC.`6749`.Grammar.check(
-                rawValue,
-                parameter: "token_type",
-                grammar: "name-char",
-                IETF.RFC.`6749`.Grammar.isNameCharacter
-            )
+            try IETF.RFC.`6749`.Grammar.reference(rawValue, parameter: "token_type")
             self.rawValue = rawValue
         }
 

@@ -29,7 +29,7 @@ extension IETF.RFC.`6749`.Client.Request {
 
     public var parameters: [IETF.RFC.`6749`.Parameter] {
         var parameters = [
-            IETF.RFC.`6749`.Parameter(name: "grant_type", value: "client_credentials")
+            IETF.RFC.`6749`.Authorization.Grant.Kind.clientCredentials.parameter("grant_type")
         ]
         if let scope {
             parameters.append(scope.parameter("scope"))
@@ -47,7 +47,7 @@ extension IETF.RFC.`6749`.Client.Request {
     public init(body: String) throws(IETF.RFC.`6749`.Error) {
         let form = try IETF.RFC.`6749`.Form(decoding: body, defined: Self.names)
         let grantType = try form.required("grant_type")
-        guard grantType == "client_credentials" else {
+        guard IETF.RFC.`6749`.Authorization.Grant.Kind.clientCredentials.isWritten(as: grantType) else {
             throw .invalidParameter("grant_type", reason: "must be 'client_credentials', found '\(grantType)'")
         }
         try self.init(

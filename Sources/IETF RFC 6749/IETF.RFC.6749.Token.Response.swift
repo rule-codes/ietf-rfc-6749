@@ -22,8 +22,9 @@ extension IETF.RFC.`6749`.Token {
             scope: IETF.RFC.`6749`.Scope? = nil,
             extensions: IETF.RFC.`8259`.Object = [:]
         ) throws(IETF.RFC.`6749`.Error) {
-            for key in extensions.keys where Self.names.contains(key) {
-                throw .repeatedParameter(key)
+            for key in extensions.keys {
+                guard !Self.names.contains(key) else { throw .repeatedParameter(key) }
+                try IETF.RFC.`6749`.Grammar.name(key)
             }
             if let expiresIn {
                 guard expiresIn >= .zero, expiresIn.components.attoseconds == 0 else {
@@ -88,7 +89,7 @@ extension IETF.RFC.`6749`.Token.Response {
             scope: IETF.RFC.`6749`.JSON.string(object, "scope").map { value throws(IETF.RFC.`6749`.Error) in
                 try IETF.RFC.`6749`.Scope(value)
             },
-            extensions: IETF.RFC.`8259`.Object(object.filter { !Self.names.contains($0.key) })
+            extensions: IETF.RFC.`8259`.Object(object.filter { !Self.names.contains($0.key) && IETF.RFC.`6749`.Grammar.isName($0.key) })
         )
     }
 

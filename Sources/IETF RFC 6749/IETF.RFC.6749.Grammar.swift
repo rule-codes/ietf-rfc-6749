@@ -24,6 +24,31 @@ extension IETF.RFC.`6749`.Grammar {
         }
     }
 
+    static func isResponseCharacter(_ byte: UInt8) -> Bool {
+        switch byte {
+        case 0x41...0x5A, 0x61...0x7A, 0x30...0x39, 0x5F: true
+        default: false
+        }
+    }
+
+    static func isName(_ name: String) -> Bool {
+        !name.isEmpty && name.utf8.allSatisfy(isNameCharacter)
+    }
+
+    static func name(_ name: String) throws(IETF.RFC.`6749`.Error) {
+        try check(name, parameter: name, grammar: "name-char", isNameCharacter)
+    }
+
+    static func reference(
+        _ value: String,
+        parameter: String
+    ) throws(IETF.RFC.`6749`.Error) {
+        guard !value.isEmpty else {
+            throw .invalidParameter(parameter, reason: "must not be empty")
+        }
+        _ = try uri(value, parameter: parameter)
+    }
+
     static func check(
         _ value: String,
         parameter: String,

@@ -33,7 +33,7 @@ extension IETF.RFC.`6749`.Token.Refresh.Request {
 
     public var parameters: [IETF.RFC.`6749`.Parameter] {
         var parameters = [
-            IETF.RFC.`6749`.Parameter(name: "grant_type", value: "refresh_token"),
+            IETF.RFC.`6749`.Authorization.Grant.Kind.refreshToken.parameter("grant_type"),
             refreshToken.parameter("refresh_token"),
         ]
         if let scope {
@@ -52,7 +52,7 @@ extension IETF.RFC.`6749`.Token.Refresh.Request {
     public init(body: String) throws(IETF.RFC.`6749`.Error) {
         let form = try IETF.RFC.`6749`.Form(decoding: body, defined: Self.names)
         let grantType = try form.required("grant_type")
-        guard grantType == "refresh_token" else {
+        guard IETF.RFC.`6749`.Authorization.Grant.Kind.refreshToken.isWritten(as: grantType) else {
             throw .invalidParameter("grant_type", reason: "must be 'refresh_token', found '\(grantType)'")
         }
         try self.init(
