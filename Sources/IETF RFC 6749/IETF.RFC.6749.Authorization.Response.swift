@@ -36,4 +36,8 @@ extension IETF.RFC.`6749`.Authorization.Response {
     public var query: String {
         IETF.RFC.`6749`.Form.encode(parameters)
     }
+
+    public func uri(redirect: IETF.RFC.`3986`.URI) -> IETF.RFC.`3986`.URI {
+        IETF.RFC.`6749`.Form.append(parameters, to: redirect)
+    }
 }

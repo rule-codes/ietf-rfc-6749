@@ -10,11 +10,14 @@ extension IETF.RFC.`6749`.Authorization {
 
         public let state: IETF.RFC.`6749`.State?
 
+        public let extensions: [IETF.RFC.`6749`.Parameter]
+
         public init(
             code: Code,
             description: String? = nil,
             uri: IETF.RFC.`3986`.URI? = nil,
-            state: IETF.RFC.`6749`.State? = nil
+            state: IETF.RFC.`6749`.State? = nil,
+            extensions: [IETF.RFC.`6749`.Parameter] = []
         ) throws(IETF.RFC.`6749`.Error) {
             if let description {
                 try IETF.RFC.`6749`.Grammar.check(
@@ -24,10 +27,23 @@ extension IETF.RFC.`6749`.Authorization {
                     IETF.RFC.`6749`.Grammar.isNQSCHAR
                 )
             }
+            try IETF.RFC.`6749`.Form.check(
+                extensions: extensions,
+                against: IETF.RFC.`6749`.Authorization.Response.names
+            )
             self.code = code
             self.description = description
             self.uri = uri
             self.state = state
+            self.extensions = extensions
+        }
+
+        init(__unchecked code: Code, state: IETF.RFC.`6749`.State?) {
+            self.code = code
+            self.description = nil
+            self.uri = nil
+            self.state = state
+            self.extensions = []
         }
     }
 }
@@ -45,10 +61,14 @@ extension IETF.RFC.`6749`.Authorization.Error {
         if let state {
             parameters.append(state.parameter("state"))
         }
-        return parameters
+        return parameters + extensions
     }
 
     public var query: String {
         IETF.RFC.`6749`.Form.encode(parameters)
+    }
+
+    public func uri(redirect: IETF.RFC.`3986`.URI) -> IETF.RFC.`3986`.URI {
+        IETF.RFC.`6749`.Form.append(parameters, to: redirect)
     }
 }

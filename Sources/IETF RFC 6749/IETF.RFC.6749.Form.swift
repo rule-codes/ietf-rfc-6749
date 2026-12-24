@@ -7,6 +7,8 @@ extension IETF.RFC.`6749` {
         var defined: [String: String]
 
         var extensions: [IETF.RFC.`6749`.Parameter]
+
+        var repeated: [String]
     }
 }
 
@@ -28,22 +30,40 @@ extension IETF.RFC.`6749`.Form {
         decoding text: String,
         defined names: Set<String>
     ) throws(IETF.RFC.`6749`.Error) {
+        self.init(reading: text, defined: names)
+        if let name = repeated.first { throw .repeatedParameter(name) }
+    }
+
+    init(reading text: String, defined names: Set<String>) {
         var defined: [String: String] = [:]
         var extensions: [IETF.RFC.`6749`.Parameter] = []
+        var repeated: [String] = []
         for (name, value) in WHATWG.Form_URL_Encoded.parse(text) where !value.isEmpty {
-            if names.contains(name) {
-                guard defined[name] == nil else { throw .repeatedParameter(name) }
+            if !names.contains(name) {
+                if IETF.RFC.`6749`.Grammar.isName(name) {
+                    extensions.append(IETF.RFC.`6749`.Parameter(name: name, value: value))
+                }
+            } else if defined[name] == nil {
                 defined[name] = value
-            } else if IETF.RFC.`6749`.Grammar.isName(name) {
-                extensions.append(IETF.RFC.`6749`.Parameter(name: name, value: value))
+            } else {
+                repeated.append(name)
             }
         }
-        self.init(defined: defined, extensions: extensions)
+        self.init(defined: defined, extensions: extensions, repeated: repeated)
     }
 
     func required(_ name: String) throws(IETF.RFC.`6749`.Error) -> String {
         guard let value = defined[name] else { throw .missingParameter(name) }
         return value
+    }
+
+    static func append(
+        _ parameters: [IETF.RFC.`6749`.Parameter],
+        to uri: IETF.RFC.`3986`.URI
+    ) -> IETF.RFC.`3986`.URI {
+        let base = uri.fragment == nil ? uri : uri.settingFragment(nil)
+        let separator = base.query.map { $0.description.isEmpty ? "" : "&" } ?? "?"
+        return IETF.RFC.`3986`.URI(unchecked: base.value + separator + encode(parameters))
     }
 
     static func check(

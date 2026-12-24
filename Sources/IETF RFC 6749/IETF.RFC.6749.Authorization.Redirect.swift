@@ -27,7 +27,8 @@ extension IETF.RFC.`6749`.Authorization.Redirect {
                         uri: form.defined["error_uri"].map { value throws(IETF.RFC.`6749`.Error) in
                             try IETF.RFC.`6749`.Grammar.uri(value, parameter: "error_uri")
                         },
-                        state: state
+                        state: state,
+                        extensions: form.extensions
                     )
                 )
             } else {
