@@ -57,8 +57,9 @@ extension IETF.RFC.`6749`.Client.Password {
         to request: [IETF.RFC.`6749`.Parameter]
     ) throws(IETF.RFC.`6749`.Error) -> [IETF.RFC.`6749`.Parameter] {
         var joined = request
+        let sent = [String: IETF.RFC.`6749`.Parameter](request.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
         for parameter in parameters {
-            guard let present = request.first(where: { $0.name == parameter.name }) else {
+            guard let present = sent[parameter.name] else {
                 joined.append(parameter)
                 continue
             }
