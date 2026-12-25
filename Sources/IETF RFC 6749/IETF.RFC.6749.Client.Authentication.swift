@@ -60,11 +60,4 @@ extension IETF.RFC.`6749`.Client.Authentication {
         case .other(let scheme): scheme
         }
     }
-
-    public var password: IETF.RFC.`6749`.Client.Password? {
-        switch self {
-        case .basic(let password), .body(let password): password
-        case .other: nil
-        }
-    }
 }

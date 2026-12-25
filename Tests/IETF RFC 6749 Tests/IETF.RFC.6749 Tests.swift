@@ -406,6 +406,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
     func `each value writes the wire text it was read from`() throws {
         #expect(try IETF.RFC.`6749`.Authorization.Code("SplxlOBeZQQYbYS6WxSbIA").description == "SplxlOBeZQQYbYS6WxSbIA")
         #expect(try IETF.RFC.`6749`.Authorization.Error.Code("access_denied").description == "access_denied")
+        #expect(try IETF.RFC.`6749`.Authorization.Response.Kind("token code").description == "token code")
         #expect(try IETF.RFC.`6749`.Client.Identifier("s6BhdRkqt3").description == "s6BhdRkqt3")
         #expect(try IETF.RFC.`6749`.Scope.Token("read").description == "read")
         #expect(try IETF.RFC.`6749`.Scope("read write").description == "read write")
