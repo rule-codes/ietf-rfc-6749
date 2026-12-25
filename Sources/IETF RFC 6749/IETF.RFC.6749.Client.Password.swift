@@ -45,7 +45,7 @@ extension IETF.RFC.`6749`.Client.Password {
 extension IETF.RFC.`6749`.Client.Password {
 
     public init?(body: String) throws(IETF.RFC.`6749`.Error) {
-        let form = try IETF.RFC.`6749`.Form(decoding: body, defined: ["client_id", "client_secret"])
+        let form = try IETF.RFC.`6749`.Form(decoding: body, defined: Self.names)
         guard let secret = form.defined["client_secret"] else { return nil }
         self.init(
             identifier: try IETF.RFC.`6749`.Client.Identifier(form.required("client_id")),
@@ -53,20 +53,24 @@ extension IETF.RFC.`6749`.Client.Password {
         )
     }
 
+    static let names: Set<String> = ["client_id", "client_secret"]
+
     func joined(
         to request: [IETF.RFC.`6749`.Parameter]
     ) throws(IETF.RFC.`6749`.Error) -> [IETF.RFC.`6749`.Parameter] {
-        var joined = request
-        let sent = [String: IETF.RFC.`6749`.Parameter](request.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
-        for parameter in parameters {
-            guard let present = sent[parameter.name] else {
-                joined.append(parameter)
-                continue
-            }
-            guard parameter.name == "client_id", present == parameter else {
-                throw .repeatedParameter(parameter.name)
+        var namesClient = false
+        for parameter in request {
+            switch parameter.name {
+            case "client_id" where parameter == identifier.parameter("client_id"): namesClient = true
+            case "client_id", "client_secret": throw .repeatedParameter(parameter.name)
+            default: break
             }
         }
+        var joined = request
+        if !namesClient {
+            joined.append(identifier.parameter("client_id"))
+        }
+        joined.append(secret.parameter("client_secret"))
         return joined
     }
 }

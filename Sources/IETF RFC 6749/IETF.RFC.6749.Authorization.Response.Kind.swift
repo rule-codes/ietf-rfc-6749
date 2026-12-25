@@ -5,10 +5,15 @@ extension IETF.RFC.`6749`.Authorization.Response {
         public let rawValue: String
 
         public init(_ rawValue: String) throws(IETF.RFC.`6749`.Error) {
-            for name in rawValue.utf8.split(separator: 0x20, omittingEmptySubsequences: false) {
-                guard !name.isEmpty, name.allSatisfy(IETF.RFC.`6749`.Grammar.isResponseCharacter) else {
+            var previous: UInt8 = 0x20
+            for byte in rawValue.utf8 {
+                guard byte == 0x20 ? previous != 0x20 : IETF.RFC.`6749`.Grammar.isResponseCharacter(byte) else {
                     throw .invalidParameter("response_type", reason: "must be space-delimited response names")
                 }
+                previous = byte
+            }
+            guard previous != 0x20 else {
+                throw .invalidParameter("response_type", reason: "must be space-delimited response names")
             }
             self.rawValue = rawValue
         }
@@ -26,18 +31,17 @@ extension IETF.RFC.`6749`.Authorization.Response.Kind {
 
 extension IETF.RFC.`6749`.Authorization.Response.Kind {
 
-    private var ordered: [String] {
-        rawValue.utf8
-            .split(separator: 0x20)
-            .map { String(decoding: $0, as: UTF8.self) }
-            .sorted()
+    private var ordered: [Substring] {
+        var names = rawValue.split(separator: " ")
+        names.sort()
+        return names
     }
 }
 
 extension IETF.RFC.`6749`.Authorization.Response.Kind: Hashable {
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.ordered == rhs.ordered
+        lhs.rawValue == rhs.rawValue || lhs.ordered == rhs.ordered
     }
 
     public func hash(into hasher: inout Hasher) {

@@ -15,7 +15,7 @@ extension IETF.RFC.`6749`.Client {
 extension IETF.RFC.`6749`.Client.Authentication {
 
     public init?(authorization: String?, body: String) throws(IETF.RFC.`6749`.Error) {
-        let form = try IETF.RFC.`6749`.Form(decoding: body, defined: ["client_id", "client_secret"])
+        let form = try IETF.RFC.`6749`.Form(decoding: body, defined: IETF.RFC.`6749`.Client.Password.names)
         guard let authorization else {
             guard let password = try IETF.RFC.`6749`.Client.Password(body: body) else { return nil }
             self = .body(password)

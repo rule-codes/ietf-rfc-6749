@@ -27,7 +27,10 @@ extension IETF.RFC.`6749`.Scope {
     }
 
     public var rawValue: String {
-        tokens.map(\.rawValue).joined(separator: " ")
+        tokens.dropFirst().reduce(into: tokens[0].description) { text, token in
+            text += " "
+            text += token.description
+        }
     }
 
     public func contains(_ token: Token) -> Bool {
@@ -38,7 +41,7 @@ extension IETF.RFC.`6749`.Scope {
 extension IETF.RFC.`6749`.Scope: Hashable {
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        Set(lhs.tokens) == Set(rhs.tokens)
+        lhs.tokens == rhs.tokens || Set(lhs.tokens) == Set(rhs.tokens)
     }
 
     public func hash(into hasher: inout Hasher) {

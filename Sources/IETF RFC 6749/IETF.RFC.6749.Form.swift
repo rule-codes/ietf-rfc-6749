@@ -38,7 +38,7 @@ extension IETF.RFC.`6749`.Form {
         var defined: [String: String] = [:]
         var extensions: [IETF.RFC.`6749`.Parameter] = []
         var repeated: [String] = []
-        for (name, value) in WHATWG.Form_URL_Encoded.parse(text) where !value.isEmpty {
+        for (name, value) in WHATWG.Form_URL_Encoded.Pairs(text) where !value.isEmpty {
             if !names.contains(name) {
                 if IETF.RFC.`6749`.Grammar.isName(name) {
                     extensions.append(IETF.RFC.`6749`.Parameter(name: name, value: value))

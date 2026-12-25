@@ -46,6 +46,7 @@ extension IETF.RFC.`6749`.Grammar {
         guard !value.isEmpty else {
             throw .invalidParameter(parameter, reason: "must not be empty")
         }
+        guard !isName(value) else { return }
         _ = try uri(value, parameter: parameter)
     }
 

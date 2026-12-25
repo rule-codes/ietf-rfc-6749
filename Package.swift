@@ -15,6 +15,7 @@ let package = Package(
         .library(name: "IETF RFC 6749", targets: ["IETF RFC 6749"])
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-7617", branch: "main"),
@@ -26,6 +27,7 @@ let package = Package(
         .target(
             name: "IETF RFC 6749",
             dependencies: [
+                .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 7617", package: "ietf-rfc-7617"),

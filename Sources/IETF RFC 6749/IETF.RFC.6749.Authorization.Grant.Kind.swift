@@ -26,8 +26,10 @@ extension IETF.RFC.`6749`.Authorization.Grant.Kind {
 
 extension IETF.RFC.`6749`.Authorization.Grant.Kind {
 
+    private static let names: Set<String> = ["grant_type"]
+
     public init(body: String) throws(IETF.RFC.`6749`.Error) {
-        let form = try IETF.RFC.`6749`.Form(decoding: body, defined: ["grant_type"])
+        let form = try IETF.RFC.`6749`.Form(decoding: body, defined: Self.names)
         try self.init(form.required("grant_type"))
     }
 }
