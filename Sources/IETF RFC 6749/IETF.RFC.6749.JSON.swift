@@ -39,11 +39,7 @@ extension IETF.RFC.`6749`.JSON {
         _ object: IETF.RFC.`8259`.Object,
         _ name: String
     ) throws(IETF.RFC.`6749`.Error) -> String? {
-        guard let value = object[name], !value.isNull else { return nil }
-        guard let string = value.string else {
-            throw .invalidParameter(name, reason: "must be a JSON string")
-        }
-        return string
+        try object.string(name, refusing: IETF.RFC.`6749`.Error.invalidParameter(name, reason: "must be a JSON string"))
     }
 
     static func required(
