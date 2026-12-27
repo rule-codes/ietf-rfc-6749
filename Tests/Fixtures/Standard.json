@@ -1,0 +1,282 @@
+{
+  "document": "RFC 6749",
+  "shown": [
+    {
+      "clauses": ["section 1.9"],
+      "code": ["IETF.RFC.6749.Client.Request.init"],
+      "tests": ["1.9 and erratum 5708 extensions are kept twice and their names are case sensitive"]
+    },
+    {
+      "clauses": ["section 2.2", "section A.1", "rule client-id"],
+      "code": ["IETF.RFC.6749.Client.Identifier.init"],
+      "tests": ["A.1, A.2, A.5, A.11, A.12 and A.17 hold every VSCHAR and nothing else", "A.1 and A.2 an empty client identifier and an empty secret are values"]
+    },
+    {
+      "clauses": ["section 2.3"],
+      "code": ["IETF.RFC.6749.Client.Authentication.init"],
+      "tests": ["2.3 the RFC Basic field is one method of authentication", "2.3 Basic beside a secret in the body is an invalid request", "2.3 another client_id beside Basic, and a malformed Basic field, are refused"]
+    },
+    {
+      "clauses": ["section 2.3.1"],
+      "code": ["IETF.RFC.6749.Client.Password.init", "IETF.RFC.6749.Client.Password.basic", "IETF.RFC.6749.Client.Password.authorizationHeaderValue", "IETF.RFC.6749.Client.Authentication.init"],
+      "tests": ["2.3.1 client credentials are read from the body of the RFC refresh request", "2.3.1 client credentials are written beside each request", "2.3 the RFC Basic field is one method of authentication", "4.1.3 access token request body and Basic client authentication", "client credentials are form-encoded before Basic encoding", "2.3.1 a client_id without client_secret is no password"]
+    },
+    {
+      "clauses": ["section 2.3.2"],
+      "code": ["IETF.RFC.6749.Client.Authentication.init", "IETF.RFC.6749.Client.Authentication.scheme"],
+      "tests": ["2.3.2 another scheme is named and its credentials are not read"]
+    },
+    {
+      "clauses": ["section 3.1"],
+      "code": ["IETF.RFC.6749.Authorization.Request.uri", "IETF.RFC.6749.Authorization.Request.init", "IETF.RFC.6749.Authorization.Redirect.init"],
+      "tests": ["the endpoint query is kept and its fragment dropped", "3_1 an endpoint that ends in a question mark gets no second one", "3.1 a message with a parameter name outside param-name is read without it", "a parameter without a value is treated as omitted", "a repeated parameter is refused", "4_1_2_1 a refused request gets an error response with its state"]
+    },
+    {
+      "clauses": ["section 3.1.1"],
+      "code": ["IETF.RFC.6749.Authorization.Response.Kind.init", "IETF.RFC.6749.Authorization.Response.Kind.==", "IETF.RFC.6749.Authorization.Request.init"],
+      "tests": ["3.1.1, 8.4 and A.3 a response type is compared without regard to the order of its names", "4_1_2_1 a refused request gets an error response with its state", "a response type other than code is refused"]
+    },
+    {
+      "clauses": ["section 3.1.2"],
+      "code": ["IETF.RFC.6749.Authorization.Request.init", "IETF.RFC.6749.Authorization.Response.uri", "IETF.RFC.6749.Authorization.Error.uri"],
+      "tests": ["a redirect URI that is relative or has a fragment is refused", "3_1_2 the query of the redirection URI is kept"]
+    },
+    {
+      "clauses": ["section 3.1.2.4"],
+      "code": ["IETF.RFC.6749.Authorization.Request.init", "IETF.RFC.6749.Authorization.Request.Refusal"],
+      "tests": ["4_1_2_1 a bad client identifier or redirection URI gets no error response"]
+    },
+    {
+      "clauses": ["section 3.2"],
+      "code": ["IETF.RFC.6749.Token.Request.init", "IETF.RFC.6749.Token.Request.body"],
+      "tests": ["3.2 a parameter without a value is omitted from a token request too", "4.1.3 access token request body and Basic client authentication", "another grant and a repeated parameter are refused", "3.2 credentials the request already holds otherwise are not written twice"]
+    },
+    {
+      "clauses": ["section 3.2.1"],
+      "code": ["IETF.RFC.6749.Token.Request.body", "IETF.RFC.6749.Client.Authentication.init"],
+      "tests": ["2.3.1 client credentials are written beside each request", "extension parameters are written after the defined ones and read back", "2.3 the RFC Basic field is one method of authentication"]
+    },
+    {
+      "clauses": ["section 3.3", "section A.4", "rule scope", "rule scope-token"],
+      "code": ["IETF.RFC.6749.Scope.init", "IETF.RFC.6749.Scope.Token.init", "IETF.RFC.6749.Scope.=="],
+      "tests": ["a scope with several values is written space-delimited and read back", "3.3 the order of scope tokens does not matter and the written text keeps it", "a scope with an empty token or a forbidden character is refused", "A.4, A.7 and A.8 hold every NQCHAR or NQSCHAR and nothing else", "A.4 a scope holds at least one token"]
+    },
+    {
+      "clauses": ["section 4.1"],
+      "code": ["IETF.RFC.6749.Authorization.Request.init", "IETF.RFC.6749.Authorization.Response.init", "IETF.RFC.6749.Token.Request.init", "IETF.RFC.6749.Token.Response.init"],
+      "tests": ["4.1.1 authorization request is read from the RFC query", "4.1.2 authorization response is read from the redirect", "4.1.3 access token request is read from the RFC body", "4.1.4 and 5.1 token response is read from the RFC JSON"]
+    },
+    {
+      "clauses": ["section 4.1.1"],
+      "code": ["IETF.RFC.6749.Authorization.Request.init", "IETF.RFC.6749.Authorization.Request.uri", "IETF.RFC.6749.Authorization.Request.parameters"],
+      "tests": ["4.1.1 authorization request is read from the RFC query", "4.1.1 authorization request is written into the endpoint URI", "a scope with several values is written space-delimited and read back"]
+    },
+    {
+      "clauses": ["section 4.1.2"],
+      "code": ["IETF.RFC.6749.Authorization.Response.init", "IETF.RFC.6749.Authorization.Response.uri", "IETF.RFC.6749.Authorization.Redirect.init"],
+      "tests": ["4.1.2 authorization response is read from the redirect", "4_1_2 and 4_1_2_1 the redirect of the RFC examples is written", "a redirect without code or error is refused"]
+    },
+    {
+      "clauses": ["section 4.1.2.1"],
+      "code": ["IETF.RFC.6749.Authorization.Error.init", "IETF.RFC.6749.Authorization.Error.uri", "IETF.RFC.6749.Authorization.Redirect.init", "IETF.RFC.6749.Authorization.Request.Refusal"],
+      "tests": ["4.1.2.1 error response is read from the redirect", "4_1_2 and 4_1_2_1 the redirect of the RFC examples is written", "4_1_2_1 each error code is written and read", "4_1_2_1 an error redirect is written with its description and URI", "4_1_2_1 a refused request gets an error response with its state", "4_1_2_1 a bad client identifier or redirection URI gets no error response"]
+    },
+    {
+      "clauses": ["section 4.1.3"],
+      "code": ["IETF.RFC.6749.Token.Request.init", "IETF.RFC.6749.Token.Request.body"],
+      "tests": ["4.1.3 access token request is read from the RFC body", "4.1.3 access token request body and Basic client authentication"]
+    },
+    {
+      "clauses": ["section 4.1.4"],
+      "code": ["IETF.RFC.6749.Token.Response.init"],
+      "tests": ["4.1.4 and 5.1 token response is read from the RFC JSON"]
+    },
+    {
+      "clauses": ["section 4.4"],
+      "code": ["IETF.RFC.6749.Client.Request.init", "IETF.RFC.6749.Client.Request.body"],
+      "tests": ["4.4.2 a client credentials request is written as the RFC writes it, and read back"]
+    },
+    {
+      "clauses": ["section 4.4.2"],
+      "code": ["IETF.RFC.6749.Client.Request.init", "IETF.RFC.6749.Client.Request.body"],
+      "tests": ["4.4.2 a client credentials request is written as the RFC writes it, and read back", "scope, client and extensions follow the grant and come back"]
+    },
+    {
+      "clauses": ["section 4.4.3"],
+      "code": ["IETF.RFC.6749.Token.Response.init"],
+      "tests": ["4.4.3 the answer to client credentials is read without a refresh token"]
+    },
+    {
+      "clauses": ["section 4.5", "section 8.3"],
+      "code": ["IETF.RFC.6749.Authorization.Grant.Kind.init"],
+      "tests": ["4.5, 8.3 and A.10 a grant type is read from a token request body"]
+    },
+    {
+      "clauses": ["section 5"],
+      "code": ["IETF.RFC.6749.Token.Response.init", "IETF.RFC.6749.Token.Error.init"],
+      "tests": ["4.1.4 and 5.1 token response is read from the RFC JSON", "5.2 error response is read from and written as the RFC JSON"]
+    },
+    {
+      "clauses": ["section 5.1"],
+      "code": ["IETF.RFC.6749.Token.Response.init", "IETF.RFC.6749.Token.Response.encoded", "IETF.RFC.6749.Token.Response.status", "IETF.RFC.6749.Token.Response.fields"],
+      "tests": ["4.1.4 and 5.1 token response is read from the RFC JSON", "5.1 token response is written as JSON", "5.1 the order of the members does not matter", "5.1 a token response writes its scope and reads it back", "5.1 and 5.2 both answers carry the header fields of the RFC example", "token response JSON with a missing or mistyped member is refused", "5.2 the status is 400, and 401 with a challenge when an invalid client used Authorization"]
+    },
+    {
+      "clauses": ["section 5.2"],
+      "code": ["IETF.RFC.6749.Token.Error.init", "IETF.RFC.6749.Token.Error.encoded", "IETF.RFC.6749.Token.Error.status", "IETF.RFC.6749.Token.Error.fields"],
+      "tests": ["5.2 error response is read from and written as the RFC JSON", "5.2 error response carries its description and URI", "5.2 a missing, repeated or malformed parameter is an invalid request", "5.2 another grant type is unsupported and a malformed scope is invalid", "5.2 the status is 400, and 401 with a challenge when an invalid client used Authorization", "5.2 each error code is written and read", "5.1 and 5.2 both answers carry the header fields of the RFC example"]
+    },
+    {
+      "clauses": ["section 6"],
+      "code": ["IETF.RFC.6749.Token.Refresh.Request.init", "IETF.RFC.6749.Token.Refresh.Request.body"],
+      "tests": ["6 a refresh request is written as the RFC writes it, and read back", "scope, client and extensions follow the token and come back"]
+    },
+    {
+      "clauses": ["section 8.1", "section A.13", "rule type-name", "rule token-type"],
+      "code": ["IETF.RFC.6749.Token.Kind.init", "IETF.RFC.6749.Token.Kind.=="],
+      "tests": ["5.1, 8.1 and A.13 a token type is a type name or a URI reference", "A.13 a token type that is neither is refused", "token type compares without regard to case"]
+    },
+    {
+      "clauses": ["section 8.2", "section A.18", "rule param-name", "rule name-char"],
+      "code": ["IETF.RFC.6749.Client.Request.init", "IETF.RFC.6749.Authorization.Request.init"],
+      "tests": ["8.2 and A.18 an extension with a name outside param-name is not written", "3.1 a message with a parameter name outside param-name is read without it", "A.3 and A.18 hold every character of a response name and a parameter name and nothing else", "extension parameters are written after the defined ones and read back"]
+    },
+    {
+      "clauses": ["section 8.4", "section A.3", "rule response-type", "rule response-name", "rule response-char"],
+      "code": ["IETF.RFC.6749.Authorization.Response.Kind.init", "IETF.RFC.6749.Authorization.Response.Kind.=="],
+      "tests": ["3.1.1, 8.4 and A.3 a response type is compared without regard to the order of its names", "A.3 a response type outside the grammar is refused", "A.3 and A.18 hold every character of a response name and a parameter name and nothing else"]
+    },
+    {
+      "clauses": ["section 8.5", "section A.7", "rule error", "rule error-char"],
+      "code": ["IETF.RFC.6749.Authorization.Error.Code.init", "IETF.RFC.6749.Token.Error.Code.init"],
+      "tests": ["an error code the RFC does not list is kept", "A.4, A.7 and A.8 hold every NQCHAR or NQSCHAR and nothing else", "A.5, A.7, A.8, A.11, A.12 and A.17 hold at least one character", "A.7 and A.8 an error and its description hold NQSCHAR only"]
+    },
+    {
+      "clauses": ["section A", "rule VSCHAR", "rule NQCHAR", "rule NQSCHAR"],
+      "code": ["IETF.RFC.6749.State.init", "IETF.RFC.6749.Scope.Token.init", "IETF.RFC.6749.Token.Error.Code.init"],
+      "tests": ["A.1, A.2, A.5, A.11, A.12 and A.17 hold every VSCHAR and nothing else", "A.4, A.7 and A.8 hold every NQCHAR or NQSCHAR and nothing else"]
+    },
+    {
+      "clauses": ["section A.2", "rule client-secret"],
+      "code": ["IETF.RFC.6749.Client.Secret.init"],
+      "tests": ["A.1, A.2, A.5, A.11, A.12 and A.17 hold every VSCHAR and nothing else", "A.1 and A.2 an empty client identifier and an empty secret are values"]
+    },
+    {
+      "clauses": ["section A.5", "rule state"],
+      "code": ["IETF.RFC.6749.State.init"],
+      "tests": ["A.1, A.2, A.5, A.11, A.12 and A.17 hold every VSCHAR and nothing else", "A.5, A.7, A.8, A.11, A.12 and A.17 hold at least one character"]
+    },
+    {
+      "clauses": ["section A.6", "rule redirect-uri"],
+      "code": ["IETF.RFC.6749.Authorization.Request.init", "IETF.RFC.6749.Token.Request.init"],
+      "tests": ["4.1.1 authorization request is read from the RFC query", "4.1.3 access token request is read from the RFC body", "a redirect URI that is relative or has a fragment is refused"]
+    },
+    {
+      "clauses": ["section A.8", "rule error-description"],
+      "code": ["IETF.RFC.6749.Authorization.Error.init", "IETF.RFC.6749.Token.Error.init"],
+      "tests": ["A.4, A.7 and A.8 hold every NQCHAR or NQSCHAR and nothing else", "A.5, A.7, A.8, A.11, A.12 and A.17 hold at least one character"]
+    },
+    {
+      "clauses": ["section A.9", "rule error-uri"],
+      "code": ["IETF.RFC.6749.Token.Error.init"],
+      "tests": ["A.9 an error URI may be a relative reference", "A.9 an error URI with a space, a quotation mark or a non-ASCII letter is refused"]
+    },
+    {
+      "clauses": ["section A.10", "rule grant-type", "rule grant-name"],
+      "code": ["IETF.RFC.6749.Authorization.Grant.Kind.init"],
+      "tests": ["4.5, 8.3 and A.10 a grant type is read from a token request body", "A.10 a grant type that is missing, repeated or outside the grammar is refused"]
+    },
+    {
+      "clauses": ["section A.11", "rule code"],
+      "code": ["IETF.RFC.6749.Authorization.Code.init"],
+      "tests": ["A.1, A.2, A.5, A.11, A.12 and A.17 hold every VSCHAR and nothing else", "A.5, A.7, A.8, A.11, A.12 and A.17 hold at least one character"]
+    },
+    {
+      "clauses": ["section A.12", "rule access-token"],
+      "code": ["IETF.RFC.6749.Token.Access.init"],
+      "tests": ["A.1, A.2, A.5, A.11, A.12 and A.17 hold every VSCHAR and nothing else", "A.5, A.7, A.8, A.11, A.12 and A.17 hold at least one character"]
+    },
+    {
+      "clauses": ["section A.14", "rule expires-in"],
+      "code": ["IETF.RFC.6749.Token.Response.init"],
+      "tests": ["A.14 expires_in refuses a negative and a fractional number when read", "A.14 expires_in refuses a negative and a fractional number when written", "A.14 expires_in holds the largest 64-bit number of seconds and refuses a longer one"]
+    },
+    {
+      "clauses": ["section A.17", "rule refresh-token"],
+      "code": ["IETF.RFC.6749.Token.Refresh.init"],
+      "tests": ["A.1, A.2, A.5, A.11, A.12 and A.17 hold every VSCHAR and nothing else", "A.5, A.7, A.8, A.11, A.12 and A.17 hold at least one character"]
+    },
+    {
+      "clauses": ["section B"],
+      "code": ["IETF.RFC.6749.Client.Request.init", "IETF.RFC.6749.Client.Request.body"],
+      "tests": ["appendix B the example value is written and read"]
+    }
+  ],
+  "left out": [
+    {
+      "clauses": ["section 1", "section 1.1", "section 1.2", "section 1.3", "section 1.3.1", "section 1.3.4", "section 1.4", "section 1.5", "section 1.8", "section 4", "section 4.4.1"],
+      "reason": "advice",
+      "why": "They explain the roles, the flow and the terms, and ask nothing of a program; the messages stand in sections 4 to 6."
+    },
+    {
+      "clauses": ["section 1.3.2", "section 4.2", "section 4.2.1", "section 4.2.2", "section 4.2.2.1", "section 10.16"],
+      "reason": "obsolete",
+      "why": "The implicit grant: RFC 9700, section 2.1.2, advises against it, and the authorization code grant takes its place."
+    },
+    {
+      "clauses": ["section 1.3.3", "section 4.3", "section 4.3.1", "section 4.3.2", "section 4.3.3", "section 10.7", "section A.15", "section A.16", "rule UNICODECHARNOCRLF", "rule username", "rule password"],
+      "reason": "obsolete",
+      "why": "The grant with the password of the resource owner: RFC 9700, section 2.4, says that it must not be used."
+    },
+    {
+      "clauses": ["section 1.6", "section 3.1.2.1", "section 10.8", "section 10.9"],
+      "reason": "advice",
+      "why": "They ask for TLS and for a check of the certificate. This package makes and reads the messages and opens no connection."
+    },
+    {
+      "clauses": ["section 1.7"],
+      "reason": "advice",
+      "why": "It leaves the way to redirect a browser to the implementation. This package gives the URI to send it to."
+    },
+    {
+      "clauses": ["section 2", "section 2.1"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-7591, which registers clients and whose method none is the public client"
+    },
+    {
+      "clauses": ["section 2.4"],
+      "reason": "advice",
+      "why": "It says that clients without a registration are beyond its scope."
+    },
+    {
+      "clauses": ["section 3"],
+      "reason": "advice",
+      "why": "It names the three endpoints; what each takes and gives stands in sections 3.1 to 3.2."
+    },
+    {
+      "clauses": ["section 3.1.2.2", "section 3.1.2.3", "section 10.1", "section 10.2", "section 10.3", "section 10.4", "section 10.5", "section 10.6", "section 10.15"],
+      "reason": "advice",
+      "why": "They say what an authorization server registers, compares, binds, expires and revokes. That rests on what the server has stored; this package holds no store."
+    },
+    {
+      "clauses": ["section 3.1.2.5", "section 9", "section 10", "section 10.11", "section 10.13", "section 10.14"],
+      "reason": "advice",
+      "why": "They advise on web pages, browsers, native apps, phishing, framing and the cleaning of input. That each value read here is held to its grammar stands under Appendix A."
+    },
+    {
+      "clauses": ["section 7", "section 7.1", "section 7.2"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-6750, which presents an access token to a resource server and holds its errors"
+    },
+    {
+      "clauses": ["section 10.10", "section 10.12"],
+      "reason": "another package",
+      "package": "rule-codes/secret, which makes values that cannot be guessed, and rule-codes/oauth, which compares the state"
+    },
+    {
+      "clauses": ["section 11.1", "section 11.1.1", "section 11.2", "section 11.2.1", "section 11.2.2", "section 11.3", "section 11.3.1", "section 11.3.2", "section 11.4", "section 11.4.1"],
+      "reason": "advice",
+      "why": "They tell those who register names what to send to IANA. The names registered here stand in the messages of sections 4 to 6."
+    }
+  ]
+}
