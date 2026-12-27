@@ -111,17 +111,11 @@ extension IETF.RFC.`6749`.Authorization.Request {
         } catch {
             throw refusal(.invalidScope, error)
         }
-        do throws(IETF.RFC.`6749`.Error) {
-            try self.init(
-                clientID: clientID,
-                redirectURI: redirectURI,
-                scope: scope,
-                state: state,
-                extensions: form.extensions
-            )
-        } catch {
-            throw refusal(.invalidRequest, error)
-        }
+        self.clientID = clientID
+        self.redirectURI = redirectURI
+        self.scope = scope
+        self.state = state
+        self.extensions = form.extensions
     }
 
     public init(uri: IETF.RFC.`3986`.URI) throws(Refusal) {

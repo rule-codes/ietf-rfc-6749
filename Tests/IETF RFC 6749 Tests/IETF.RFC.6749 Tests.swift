@@ -551,4 +551,27 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(error.query == "error=" + text)
         #expect(try IETF.RFC.`6749`.Authorization.Redirect(query: error.query) == .error(error))
     }
+
+    @Test
+    func `4_1_2_1 an error redirect is written with its description and URI`() throws {
+        let error = try IETF.RFC.`6749`.Authorization.Error(
+            code: .invalidScope,
+            description: "The scope is unknown",
+            uri: `IETF.RFC.6749 Tests`.uri("https://server.example.com/help"),
+            state: .init("xyz")
+        )
+        #expect(
+            error.query
+                == "error=invalid_scope&error_description=The+scope+is+unknown"
+                + "&error_uri=https%3A%2F%2Fserver.example.com%2Fhelp&state=xyz"
+        )
+        #expect(try IETF.RFC.`6749`.Authorization.Redirect(query: error.query) == .error(error))
+    }
+
+    @Test
+    func `3_1 an endpoint that ends in a question mark gets no second one`() throws {
+        let request = try IETF.RFC.`6749`.Authorization.Request(clientID: .init("abc"))
+        let uri = request.uri(endpoint: try `IETF.RFC.6749 Tests`.uri("https://server.example.com/authorize?"))
+        #expect(uri.value == "https://server.example.com/authorize?response_type=code&client_id=abc")
+    }
 }

@@ -228,4 +228,19 @@ struct `IETF.RFC.6749.Grammar Tests` {
             )
         }
     }
+
+    @Test(arguments: ["a\tb", "a\nb", "a\u{7F}", "caf\u{E9}"])
+    func `A.2 a client secret holds VSCHAR only`(value: String) {
+        #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.Client.Secret(value) }
+    }
+
+    @Test
+    func `A.4 a scope holds at least one token`() {
+        #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.Scope([]) }
+    }
+
+    @Test
+    func `5.1 token types with other names are not equal`() throws {
+        #expect(try IETF.RFC.`6749`.Token.Kind("mac") != .bearer)
+    }
 }

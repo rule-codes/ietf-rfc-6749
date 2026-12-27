@@ -197,4 +197,41 @@ extension `IETF.RFC.6749.Client.Authentication Tests`.`Edge Case` {
         let response = try IETF.RFC.`6749`.Token.Response(decoding: Array("{\(token),\"x\":1,\"x\":2}".utf8))
         #expect(response.accessToken.rawValue == "a")
     }
+
+    @Test
+    func `2.3.2 another scheme is named and its credentials are not read`() throws {
+        let authentication = try IETF.RFC.`6749`.Client.Authentication(
+            authorization: "Bearer mF_9.B5f-4.1JqM",
+            body: `IETF.RFC.6749.Client.Authentication Tests`.refresh
+        )
+        #expect(authentication == .other(.bearer))
+        #expect(authentication?.scheme == .bearer)
+    }
+
+    @Test
+    func `2.3.1 credentials in the body use no HTTP scheme`() throws {
+        let authentication = try IETF.RFC.`6749`.Client.Authentication(
+            authorization: nil,
+            body: `IETF.RFC.6749.Client.Authentication Tests`.authenticated
+        )
+        #expect(try #require(authentication).scheme == nil)
+    }
+
+    @Test
+    func `2.3.1 a Basic field that decodes to an identifier outside the grammar is an invalid client`() throws {
+        let basic = try IETF.RFC.`7617`.Basic(userID: "caf%C3%A9", password: "secret")
+        let refusal = `IETF.RFC.6749.Client.Authentication Tests`.refusal(
+            of: `IETF.RFC.6749.Client.Authentication Tests`.refresh,
+            authorization: basic.authorizationHeaderValue()
+        )
+        #expect(refusal?.code == .invalidClient)
+    }
+
+    @Test
+    func `2.3 more than one method of authentication is named as the cause`() {
+        #expect(
+            IETF.RFC.`6749`.Error.multipleAuthentication.description
+                == "More than one method of client authentication is used"
+        )
+    }
 }
