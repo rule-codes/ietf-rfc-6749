@@ -16,11 +16,7 @@ extension IETF.RFC.`6749`.Client {
 extension IETF.RFC.`6749`.Client.Password {
 
     public var basic: IETF.RFC.`7617`.Basic {
-        do throws(IETF.RFC.`7617`.Basic.Error) {
-            return try IETF.RFC.`7617`.Basic(userID: identifier.formEncoded, password: secret.formEncoded)
-        } catch {
-            preconditionFailure("A form-encoded client identifier never holds a colon: \(error)")
-        }
+        IETF.RFC.`7617`.Basic(unchecked: identifier.formEncoded, password: secret.formEncoded)
     }
 
     public func authorizationHeaderValue() -> String {

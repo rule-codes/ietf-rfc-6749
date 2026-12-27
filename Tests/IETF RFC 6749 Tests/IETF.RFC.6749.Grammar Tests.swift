@@ -207,4 +207,25 @@ struct `IETF.RFC.6749.Grammar Tests` {
             try IETF.RFC.`6749`.Token.Response(accessToken: .init("a"), tokenType: .bearer, expiresIn: lifetime)
         }
     }
+
+    @Test
+    func `A.14 expires_in holds the largest 64-bit number of seconds and refuses a longer one`() throws {
+        let longest = try IETF.RFC.`6749`.Token.Response(
+            accessToken: .init("a"),
+            tokenType: .bearer,
+            expiresIn: .seconds(Int64.max)
+        )
+        #expect(
+            String(decoding: longest.encoded(), as: UTF8.self)
+                == #"{"access_token":"a","token_type":"Bearer","expires_in":9223372036854775807}"#
+        )
+        #expect(try IETF.RFC.`6749`.Token.Response(decoding: longest.encoded()) == longest)
+        #expect(throws: IETF.RFC.`6749`.Error.self) {
+            try IETF.RFC.`6749`.Token.Response(
+                accessToken: .init("a"),
+                tokenType: .bearer,
+                expiresIn: .seconds(Int64.max) + .seconds(1)
+            )
+        }
+    }
 }

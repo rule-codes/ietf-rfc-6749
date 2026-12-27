@@ -26,7 +26,7 @@ extension IETF.RFC.`6749`.Token {
         ) throws(IETF.RFC.`6749`.Error) {
             try IETF.RFC.`6749`.JSON.check(extensions: extensions, against: Self.names)
             if let expiresIn {
-                guard expiresIn >= .zero, expiresIn.components.attoseconds == 0 else {
+                guard expiresIn >= .zero, expiresIn <= .seconds(Int64.max), expiresIn.components.attoseconds == 0 else {
                     throw .invalidParameter("expires_in", reason: "must be a whole number of seconds, not negative")
                 }
             }
@@ -58,7 +58,7 @@ extension IETF.RFC.`6749`.Token.Response {
             "token_type": tokenType.json,
         ]
         if let expiresIn {
-            object["expires_in"] = .number(IETF.RFC.`8259`.Number(Int(expiresIn.components.seconds)))
+            object["expires_in"] = .number(IETF.RFC.`8259`.Number(expiresIn.components.seconds))
         }
         if let refreshToken {
             object["refresh_token"] = refreshToken.json

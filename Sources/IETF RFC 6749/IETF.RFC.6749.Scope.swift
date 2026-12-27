@@ -27,8 +27,8 @@ extension IETF.RFC.`6749`.Scope {
     }
 
     public var rawValue: String {
-        tokens.dropFirst().reduce(into: tokens[0].description) { text, token in
-            text += " "
+        tokens.reduce(into: "") { text, token in
+            if !text.isEmpty { text += " " }
             text += token.description
         }
     }
