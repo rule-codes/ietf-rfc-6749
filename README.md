@@ -1,10 +1,12 @@
 # ietf-rfc-6749
 
+An independent implementation of IETF RFC 6749. Not affiliated with, endorsed by or certified by the IETF.
+
 Use this package when a client signs people in with OAuth 2.0 through the authorization code grant, or when a server reads that grant's messages.
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -14,10 +16,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
 
 `.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
-
-Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
-
-`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
 
 Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
 
@@ -78,15 +76,16 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 
 ## Left out
 
-- The implicit grant (4.2), its request, its response and its error in the fragment: obsolete. RFC 9700 section 2.1.2 advises against it, and the authorization code grant replaces it.
-- The resource owner password credentials grant (4.3, A.15, A.16): obsolete. RFC 9700 section 2.4 says it must not be used.
-- Client registration and client types (2, 2.1): `ietf-rfc-7591`, whose method `none` is the public client.
-- Finding the endpoints (3.1, 3.2): `ietf-rfc-8414`.
-- Using an access token and the errors of a resource server (7): `ietf-rfc-6750`. Refusing a token type that is not understood: `oauth`.
-- The messages of extension grants (4.5): `ietf-rfc-7521`, `ietf-rfc-7523`, `ietf-rfc-8628` and `ietf-rfc-8693`.
-- TLS (1.6, 3.1.2.1, 10.8, 10.9): advice this package cannot carry out. `oauth` refuses an endpoint without https, except on the own machine.
-- Values that cannot be guessed, and matching `state` against forgery (10.10, 10.12): `secret` and `oauth`.
-- Comparing redirection URIs as text (3.1.2.3, 4.1.3): the URI of `ietf-rfc-3986` keeps the text as given.
-- What an authorization server decides from what it stored (3.1.2.2 to 3.1.2.4, 3.3, 4.1.2, 4.1.3, 6, 10.2 to 10.6): registered URIs, codes that are short-lived and used once, tokens bound to a client, the scope granted, rotation and revocation. It belongs to an authorization server.
-- Advice on browsers, native apps, scripts, phishing, framing and storage (3.1.2.5, 9, 10.1, 10.7, 10.11, 10.13 to 10.16): advice this package cannot carry out.
-- The procedures and templates of the IANA registries (11): advice for registrars. The registered names are in the types.
+- Sections 1, 1.1, 1.2, 1.3, 1.3.1, 1.3.4, 1.4, 1.5, 1.8, 4 and 4.4.1: advice that code cannot carry out. They explain the roles, the flow and the terms, and ask nothing of a program; the messages stand in sections 4 to 6.
+- Sections 1.3.2, 4.2, 4.2.1, 4.2.2, 4.2.2.1 and 10.16: obsolete. The implicit grant: RFC 9700, section 2.1.2, advises against it, and the authorization code grant takes its place.
+- Sections 1.3.3, 4.3, 4.3.1, 4.3.2, 4.3.3 and 10.7, appendices A.15 and A.16 and the rules `UNICODECHARNOCRLF`, `username` and `password`: obsolete. The grant with the password of the resource owner: RFC 9700, section 2.4, says that it must not be used.
+- Sections 1.6, 3.1.2.1, 10.8 and 10.9: advice that code cannot carry out. They ask for TLS and for a check of the certificate. This package makes and reads the messages and opens no connection.
+- Section 1.7: advice that code cannot carry out. It leaves the way to redirect a browser to the implementation. This package gives the URI to send it to.
+- Sections 2 and 2.1: in another package: rule-codes/ietf-rfc-7591, which registers clients and whose method none is the public client
+- Section 2.4: advice that code cannot carry out. It says that clients without a registration are beyond its scope.
+- Section 3: advice that code cannot carry out. It names the three endpoints; what each takes and gives stands in sections 3.1 to 3.2.
+- Sections 3.1.2.2, 3.1.2.3, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6 and 10.15: advice that code cannot carry out. They say what an authorization server registers, compares, binds, expires and revokes. That rests on what the server has stored; this package holds no store.
+- Sections 3.1.2.5, 9, 10, 10.11, 10.13 and 10.14: advice that code cannot carry out. They advise on web pages, browsers, native apps, phishing, framing and the cleaning of input. That each value read here is held to its grammar stands under Appendix A.
+- Sections 7, 7.1 and 7.2: in another package: rule-codes/ietf-rfc-6750, which presents an access token to a resource server and holds its errors
+- Sections 10.10 and 10.12: in another package: rule-codes/secret, which makes values that cannot be guessed, and rule-codes/oauth, which compares the state
+- Sections 11.1, 11.1.1, 11.2, 11.2.1, 11.2.2, 11.3, 11.3.1, 11.3.2, 11.4 and 11.4.1: advice that code cannot carry out. They tell those who register names what to send to IANA. The names registered here stand in the messages of sections 4 to 6.
