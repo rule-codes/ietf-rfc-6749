@@ -92,8 +92,8 @@ extension IETF.RFC.`6749`.Token.Response {
             refreshToken: IETF.RFC.`6749`.JSON.string(object, "refresh_token").map { value throws(IETF.RFC.`6749`.Error) in
                 try IETF.RFC.`6749`.Token.Refresh(value)
             },
-            scope: IETF.RFC.`6749`.JSON.string(object, "scope").map { value throws(IETF.RFC.`6749`.Error) in
-                try IETF.RFC.`6749`.Scope(value)
+            scope: IETF.RFC.`6749`.JSON.string(object, "scope").flatMap { value throws(IETF.RFC.`6749`.Error) in
+                value.isEmpty ? nil : try IETF.RFC.`6749`.Scope(value)
             },
             extensions: IETF.RFC.`6749`.JSON.extensions(of: object, besides: Self.names)
         )

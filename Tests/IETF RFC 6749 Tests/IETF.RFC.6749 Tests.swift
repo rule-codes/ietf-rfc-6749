@@ -418,6 +418,13 @@ extension `IETF.RFC.6749 Tests`.Unit {
     }
 
     @Test
+    func `a token response whose scope is empty states no scope`() throws {
+        let sent = #"{"access_token":"a","token_type":"Bearer","expires_in":7200,"scope":""}"#
+
+        #expect(try IETF.RFC.`6749`.Token.Response(decoding: sent.utf8).scope == nil)
+    }
+
+    @Test
     func `5.1 a token response writes its scope and reads it back`() throws {
         let response = try IETF.RFC.`6749`.Token.Response(
             accessToken: try .init("2YotnFZFEjr1zCsicMWpAA"),
