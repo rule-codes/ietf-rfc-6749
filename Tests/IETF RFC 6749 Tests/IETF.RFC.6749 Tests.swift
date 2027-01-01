@@ -21,7 +21,7 @@ extension `IETF.RFC.6749 Tests` {
 
 extension `IETF.RFC.6749 Tests`.Unit {
 
-    @Test
+    @Test(.tags(.`section 4.1`, .`section 4.1.1`, .`section A.6`, .`rule redirect-uri`))
     func `4.1.1 authorization request is read from the RFC query`() throws {
         let request = try IETF.RFC.`6749`.Authorization.Request(
             query: "response_type=code&client_id=s6BhdRkqt3&state=xyz"
@@ -34,7 +34,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(request.extensions.isEmpty)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.1`))
     func `4.1.1 authorization request is written into the endpoint URI`() throws {
         let request = try IETF.RFC.`6749`.Authorization.Request(
             clientID: .init("s6BhdRkqt3"),
@@ -50,7 +50,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(try IETF.RFC.`6749`.Authorization.Request(uri: uri) == request)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1`, .`section 4.1.2`))
     func `4.1.2 authorization response is read from the redirect`() throws {
         let redirect = try IETF.RFC.`6749`.Authorization.Redirect(
             uri: `IETF.RFC.6749 Tests`.uri("https://client.example.com/cb?code=SplxlOBeZQQYbYS6WxSbIA&state=xyz")
@@ -65,7 +65,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(response.query == "code=SplxlOBeZQQYbYS6WxSbIA&state=xyz")
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.1`))
     func `4.1.2.1 error response is read from the redirect`() throws {
         let redirect = try IETF.RFC.`6749`.Authorization.Redirect(
             uri: `IETF.RFC.6749 Tests`.uri("https://client.example.com/cb?error=access_denied&state=xyz")
@@ -81,7 +81,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(error.query == "error=access_denied&state=xyz")
     }
 
-    @Test
+    @Test(.tags(.`section 2.3.1`, .`section 3.2`, .`section 4.1.3`))
     func `4.1.3 access token request body and Basic client authentication`() throws {
         let request = try IETF.RFC.`6749`.Token.Request(
             code: .init("SplxlOBeZQQYbYS6WxSbIA"),
@@ -98,7 +98,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(client.authorizationHeaderValue() == "Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW")
     }
 
-    @Test
+    @Test(.tags(.`section 4.1`, .`section 4.1.3`, .`section A.6`, .`rule redirect-uri`))
     func `4.1.3 access token request is read from the RFC body`() throws {
         let request = try IETF.RFC.`6749`.Token.Request(
             body: "grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA"
@@ -114,7 +114,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(client.secret.rawValue == "gX1fBat3bV")
     }
 
-    @Test
+    @Test(.tags(.`section 4.1`, .`section 4.1.4`, .`section 5`, .`section 5.1`))
     func `4.1.4 and 5.1 token response is read from the RFC JSON`() throws {
         let json = """
             {
@@ -135,7 +135,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(response.extensions["example_parameter"] == .string("example_value"))
     }
 
-    @Test
+    @Test(.tags(.`section 5.1`))
     func `5.1 token response is written as JSON`() throws {
         let response = try IETF.RFC.`6749`.Token.Response(
             accessToken: .init("2YotnFZFEjr1zCsicMWpAA"),
@@ -154,7 +154,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(IETF.RFC.`6749`.Token.Response.contentType == "application/json;charset=UTF-8")
     }
 
-    @Test
+    @Test(.tags(.`section 5`, .`section 5.2`))
     func `5.2 error response is read from and written as the RFC JSON`() throws {
         let json = """
             {
@@ -168,7 +168,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(`IETF.RFC.6749 Tests`.text(error.encoded()) == #"{"error":"invalid_request"}"#)
     }
 
-    @Test
+    @Test(.tags(.`section 5.2`))
     func `5.2 error response carries its description and URI`() throws {
         let error = try IETF.RFC.`6749`.Token.Error(
             code: .invalidGrant,
@@ -206,7 +206,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(redirect.state?.rawValue == "af0ifjsldkj")
     }
 
-    @Test
+    @Test(.tags(.`section 8.5`, .`section A.7`, .`rule error`, .`rule error-char`))
     func `an error code the RFC does not list is kept`() throws {
         let redirect = try IETF.RFC.`6749`.Authorization.Redirect(query: "error=interaction_required")
         guard case .error(let error) = redirect else {
@@ -217,7 +217,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(error.code != .accessDenied)
     }
 
-    @Test
+    @Test(.tags(.`section 3.3`, .`section 4.1.1`, .`section A.4`, .`rule scope`, .`rule scope-token`))
     func `a scope with several values is written space-delimited and read back`() throws {
         let scope = try IETF.RFC.`6749`.Scope("openid email https://www.example.com/auth/calendar.readonly")
         #expect(scope.tokens.map(\.rawValue) == ["openid", "email", "https://www.example.com/auth/calendar.readonly"])
@@ -242,7 +242,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(response.tokenType == .bearer)
     }
 
-    @Test
+    @Test(.tags(.`section 3.1`))
     func `the endpoint query is kept and its fragment dropped`() throws {
         let request = try IETF.RFC.`6749`.Authorization.Request(clientID: .init("abc"))
         let withQuery = request.uri(endpoint: try `IETF.RFC.6749 Tests`.uri("https://server.example.com/authorize?tenant=x"))
@@ -252,7 +252,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(withFragment.value == "https://server.example.com/authorize?response_type=code&client_id=abc")
     }
 
-    @Test
+    @Test(.tags(.`section 3.2.1`, .`section 8.2`, .`section A.18`, .`rule name-char`, .`rule param-name`))
     func `extension parameters are written after the defined ones and read back`() throws {
         let request = try IETF.RFC.`6749`.Authorization.Request(
             clientID: .init("s6BhdRkqt3"),
@@ -282,7 +282,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(try IETF.RFC.`6749`.Token.Request(body: token.body) == token)
     }
 
-    @Test
+    @Test(.tags(.`section 2.3.1`))
     func `client credentials are form-encoded before Basic encoding`() throws {
         let client = IETF.RFC.`6749`.Client.Password(identifier: try .init("my client:1"), secret: try .init("p@ss/word"))
         #expect(client.basic.userID == "my+client%3A1")
@@ -291,14 +291,14 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(client.parameters.map(\.name) == ["client_id", "client_secret"])
     }
 
-    @Test
+    @Test(.tags(.`section 8.1`, .`section A.13`, .`rule token-type`, .`rule type-name`))
     func `token type compares without regard to case`() throws {
         #expect(try IETF.RFC.`6749`.Token.Kind("bearer") == .bearer)
         #expect(try IETF.RFC.`6749`.Token.Kind("BEARER").hashValue == IETF.RFC.`6749`.Token.Kind.bearer.hashValue)
         #expect(try IETF.RFC.`6749`.Token.Kind("bearer").rawValue == "bearer")
     }
 
-    @Test
+    @Test(.tags(.`section 3.1`))
     func `a parameter without a value is treated as omitted`() throws {
         let redirect = try IETF.RFC.`6749`.Authorization.Redirect(query: "code=abc&state=")
         #expect(redirect.state == nil)
@@ -307,7 +307,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
 
 extension `IETF.RFC.6749 Tests`.`Edge Case` {
 
-    @Test
+    @Test(.tags(.`section 3.1`))
     func `a repeated parameter is refused`() {
         #expect(throws: IETF.RFC.`6749`.Error.repeatedParameter("code")) {
             try IETF.RFC.`6749`.Authorization.Redirect(query: "code=a&code=b")
@@ -331,14 +331,14 @@ extension `IETF.RFC.6749 Tests`.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2`))
     func `a redirect without code or error is refused`() {
         #expect(throws: IETF.RFC.`6749`.Error.missingParameter("code")) {
             try IETF.RFC.`6749`.Authorization.Redirect(query: "state=xyz")
         }
     }
 
-    @Test
+    @Test(.tags(.`section 3.1.1`))
     func `a response type other than code is refused`() {
         #expect(throws: IETF.RFC.`6749`.Authorization.Request.Refusal.self) {
             try IETF.RFC.`6749`.Authorization.Request(query: "response_type=token&client_id=abc")
@@ -352,7 +352,7 @@ extension `IETF.RFC.6749 Tests`.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 3.1.2`, .`section A.6`, .`rule redirect-uri`))
     func `a redirect URI that is relative or has a fragment is refused`() throws {
         let relative = try `IETF.RFC.6749 Tests`.uri("/cb")
         #expect(throws: IETF.RFC.`6749`.Error.self) {
@@ -364,7 +364,7 @@ extension `IETF.RFC.6749 Tests`.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 3.3`, .`section A.4`, .`rule scope`, .`rule scope-token`))
     func `a scope with an empty token or a forbidden character is refused`() {
         #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.Scope("") }
         #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.Scope("read  write") }
@@ -379,7 +379,7 @@ extension `IETF.RFC.6749 Tests`.`Edge Case` {
         #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.State("") }
     }
 
-    @Test
+    @Test(.tags(.`section 5.1`))
     func `token response JSON with a missing or mistyped member is refused`() {
         #expect(throws: IETF.RFC.`6749`.Error.missingParameter("token_type")) {
             try IETF.RFC.`6749`.Token.Response(decoding: Array(utf8: #"{"access_token":"a"}"#))
@@ -425,7 +425,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(try IETF.RFC.`6749`.Token.Response(decoding: Array(utf8: sent)).scope == nil)
     }
 
-    @Test
+    @Test(.tags(.`section 5.1`))
     func `5.1 a token response writes its scope and reads it back`() throws {
         let response = try IETF.RFC.`6749`.Token.Response(
             accessToken: try .init("2YotnFZFEjr1zCsicMWpAA"),
@@ -469,13 +469,16 @@ extension `IETF.RFC.6749 Tests`.Unit {
         return try #require(thrown)
     }
 
-    @Test(arguments: [
-        ("client_id=c&state=xyz", "invalid_request"),
-        ("response_type=code&client_id=c&state=xyz&scope=a&scope=b", "invalid_request"),
-        ("response_type=code&response_type=code&client_id=c&state=xyz", "invalid_request"),
-        ("response_type=token&client_id=c&state=xyz", "unsupported_response_type"),
-        ("response_type=code&client_id=c&state=xyz&scope=read++write", "invalid_scope"),
-    ])
+    @Test(
+        .tags(.`section 3.1`, .`section 3.1.1`, .`section 4.1.2.1`),
+        arguments: [
+            ("client_id=c&state=xyz", "invalid_request"),
+            ("response_type=code&client_id=c&state=xyz&scope=a&scope=b", "invalid_request"),
+            ("response_type=code&response_type=code&client_id=c&state=xyz", "invalid_request"),
+            ("response_type=token&client_id=c&state=xyz", "unsupported_response_type"),
+            ("response_type=code&client_id=c&state=xyz&scope=read++write", "invalid_scope"),
+        ]
+    )
     func `4_1_2_1 a refused request gets an error response with its state`(query: String, code: String) throws {
         let response = try #require(try Self.refusal(query).response)
         #expect(response.code.rawValue == code)
@@ -492,19 +495,22 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(response.state == nil)
     }
 
-    @Test(arguments: [
-        "response_type=code&state=xyz",
-        "response_type=code&client_id=caf%C3%A9",
-        "response_type=code&client_id=a&client_id=b",
-        "response_type=token&client_id=c&redirect_uri=%2Fcb",
-        "response_type=code&client_id=c&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb%23x",
-        "response_type=code&client_id=c&redirect_uri=https%3A%2F%2Fa.example&redirect_uri=https%3A%2F%2Fb.example",
-    ])
+    @Test(
+        .tags(.`section 3.1.2.4`, .`section 4.1.2.1`),
+        arguments: [
+            "response_type=code&state=xyz",
+            "response_type=code&client_id=caf%C3%A9",
+            "response_type=code&client_id=a&client_id=b",
+            "response_type=token&client_id=c&redirect_uri=%2Fcb",
+            "response_type=code&client_id=c&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb%23x",
+            "response_type=code&client_id=c&redirect_uri=https%3A%2F%2Fa.example&redirect_uri=https%3A%2F%2Fb.example",
+        ]
+    )
     func `4_1_2_1 a bad client identifier or redirection URI gets no error response`(query: String) throws {
         #expect(try Self.refusal(query).response == nil)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2`, .`section 4.1.2.1`))
     func `4_1_2 and 4_1_2_1 the redirect of the RFC examples is written`() throws {
         let redirect = try `IETF.RFC.6749 Tests`.uri("https://client.example.com/cb")
         let response = try IETF.RFC.`6749`.Authorization.Response(
@@ -521,7 +527,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 3.1.2`))
     func `3_1_2 the query of the redirection URI is kept`() throws {
         let redirect = try `IETF.RFC.6749 Tests`.uri("https://client.example.com/cb?tenant=a%20b")
         let response = try IETF.RFC.`6749`.Authorization.Response(code: .init("abc"))
@@ -547,20 +553,23 @@ extension `IETF.RFC.6749 Tests`.Unit {
         }
     }
 
-    @Test(arguments: [
-        (IETF.RFC.`6749`.Authorization.Error.Code.invalidRequest, "invalid_request"),
-        (.unauthorizedClient, "unauthorized_client"),
-        (.unsupportedResponseType, "unsupported_response_type"),
-        (.serverError, "server_error"),
-        (.temporarilyUnavailable, "temporarily_unavailable"),
-    ])
+    @Test(
+        .tags(.`section 4.1.2.1`),
+        arguments: [
+            (IETF.RFC.`6749`.Authorization.Error.Code.invalidRequest, "invalid_request"),
+            (.unauthorizedClient, "unauthorized_client"),
+            (.unsupportedResponseType, "unsupported_response_type"),
+            (.serverError, "server_error"),
+            (.temporarilyUnavailable, "temporarily_unavailable"),
+        ]
+    )
     func `4_1_2_1 each error code is written and read`(code: IETF.RFC.`6749`.Authorization.Error.Code, text: String) throws {
         let error = try IETF.RFC.`6749`.Authorization.Error(code: code)
         #expect(error.query == "error=" + text)
         #expect(try IETF.RFC.`6749`.Authorization.Redirect(query: error.query) == .error(error))
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.1`))
     func `4_1_2_1 an error redirect is written with its description and URI`() throws {
         let error = try IETF.RFC.`6749`.Authorization.Error(
             code: .invalidScope,
@@ -576,7 +585,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(try IETF.RFC.`6749`.Authorization.Redirect(query: error.query) == .error(error))
     }
 
-    @Test
+    @Test(.tags(.`section 3.1`))
     func `3_1 an endpoint that ends in a question mark gets no second one`() throws {
         let request = try IETF.RFC.`6749`.Authorization.Request(clientID: .init("abc"))
         let uri = request.uri(endpoint: try `IETF.RFC.6749 Tests`.uri("https://server.example.com/authorize?"))

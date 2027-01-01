@@ -11,7 +11,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
 
     static let namesOutsideTheGrammar = ["", "a b", "caf\u{E9}", "a:b"]
 
-    @Test(arguments: ["example", "urn:ietf:params:oauth:token-type:jwt", "http://example.com/token-type"])
+    @Test(.tags(.`section 8.1`, .`section A.13`, .`rule token-type`, .`rule type-name`), arguments: ["example", "urn:ietf:params:oauth:token-type:jwt", "http://example.com/token-type"])
     func `5.1, 8.1 and A.13 a token type is a type name or a URI reference`(type: String) throws {
         let response = try IETF.RFC.`6749`.Token.Response(
             decoding: Array(utf8: "{\"access_token\":\"a\",\"token_type\":\"\(type)\"}")
@@ -20,12 +20,12 @@ struct `IETF.RFC.6749.Grammar Tests` {
         #expect(try IETF.RFC.`6749`.Token.Kind(type.uppercased()) == response.tokenType)
     }
 
-    @Test(arguments: ["", "a b", "a\"b", "caf\u{E9}"])
+    @Test(.tags(.`section 8.1`, .`section A.13`, .`rule token-type`, .`rule type-name`), arguments: ["", "a b", "a\"b", "caf\u{E9}"])
     func `A.13 a token type that is neither is refused`(type: String) {
         #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.Token.Kind(type) }
     }
 
-    @Test
+    @Test(.tags(.`section 3.3`, .`section A.4`, .`rule scope`, .`rule scope-token`))
     func `3.3 the order of scope tokens does not matter and the written text keeps it`() throws {
         let scope = try IETF.RFC.`6749`.Scope("write read")
         let other = try IETF.RFC.`6749`.Scope("read write read")
@@ -37,7 +37,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
         #expect(try IETF.RFC.`6749`.Scope("Read write") != scope)
     }
 
-    @Test(arguments: namesOutsideTheGrammar)
+    @Test(.tags(.`section 8.2`, .`section A.18`, .`rule name-char`, .`rule param-name`), arguments: namesOutsideTheGrammar)
     func `8.2 and A.18 an extension with a name outside param-name is not written`(name: String) throws {
         let extensions = [IETF.RFC.`6749`.Parameter(name: name, value: "v")]
         let code = try Authorization.Code("c")
@@ -65,7 +65,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 3.1`, .`section 8.2`, .`section A.18`, .`rule name-char`, .`rule param-name`))
     func `3.1 a message with a parameter name outside param-name is read without it`() throws {
         let request = try Authorization.Request(query: "response_type=code&client_id=a&=1&a+b=2&caf%C3%A9=3&ok=4")
         #expect(request.extensions == [.init(name: "ok", value: "4")])
@@ -76,7 +76,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
         #expect(response.extensions.keys == ["ok"])
     }
 
-    @Test
+    @Test(.tags(.`section 3.1.1`, .`section 8.4`, .`section A.3`, .`rule response-char`, .`rule response-name`, .`rule response-type`))
     func `3.1.1, 8.4 and A.3 a response type is compared without regard to the order of its names`() throws {
         let kind = try Authorization.Response.Kind("a b")
         let other = try Authorization.Response.Kind("b a")
@@ -90,12 +90,12 @@ struct `IETF.RFC.6749.Grammar Tests` {
         #expect(try Authorization.Response.Kind("token").rawValue == "token")
     }
 
-    @Test(arguments: ["", " ", "a  b", " a", "a ", "a-b", "a.b", "caf\u{E9}"])
+    @Test(.tags(.`section 8.4`, .`section A.3`, .`rule response-char`, .`rule response-name`, .`rule response-type`), arguments: ["", " ", "a  b", " a", "a ", "a-b", "a.b", "caf\u{E9}"])
     func `A.3 a response type outside the grammar is refused`(value: String) {
         #expect(throws: IETF.RFC.`6749`.Error.self) { try Authorization.Response.Kind(value) }
     }
 
-    @Test
+    @Test(.tags(.`section 4.5`, .`section 8.3`, .`section A.10`, .`rule grant-name`, .`rule grant-type`))
     func `4.5, 8.3 and A.10 a grant type is read from a token request body`() throws {
         let kind = try Authorization.Grant.Kind(
             body: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Asaml2-bearer&assertion=PEFzc2VydGlvbiBJc3N1"
@@ -114,7 +114,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
         #expect(try Authorization.Grant.Kind("Refresh_Token") != .refreshToken)
     }
 
-    @Test
+    @Test(.tags(.`section A.10`, .`rule grant-name`, .`rule grant-type`))
     func `A.10 a grant type that is missing, repeated or outside the grammar is refused`() {
         #expect(throws: IETF.RFC.`6749`.Error.missingParameter("grant_type")) {
             try Authorization.Grant.Kind(body: "grant_type=&code=a")
@@ -126,7 +126,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
         #expect(throws: IETF.RFC.`6749`.Error.self) { try Authorization.Grant.Kind("") }
     }
 
-    @Test
+    @Test(.tags(.`section 2.2`, .`section A.1`, .`section A.2`, .`rule client-id`, .`rule client-secret`))
     func `A.1 and A.2 an empty client identifier and an empty secret are values`() throws {
         let client = IETF.RFC.`6749`.Client.Password(identifier: try .init(""), secret: try .init(""))
         #expect(client.identifier.description.isEmpty)
@@ -134,7 +134,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
         #expect(try IETF.RFC.`6749`.Client.Password(basic: client.basic) == client)
     }
 
-    @Test(arguments: ["a\"b", "a\\b", "a\nb", "caf\u{E9}"])
+    @Test(.tags(.`section 8.5`, .`section A.7`, .`rule error`, .`rule error-char`), arguments: ["a\"b", "a\\b", "a\nb", "caf\u{E9}"])
     func `A.7 and A.8 an error and its description hold NQSCHAR only`(value: String) {
         #expect(throws: IETF.RFC.`6749`.Error.self) { try Authorization.Error.Code(value) }
         #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.Token.Error.Code(value) }
@@ -152,7 +152,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
         #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.Token.Refresh(value) }
     }
 
-    @Test
+    @Test(.tags(.`section A.9`, .`rule error-uri`))
     func `A.9 an error URI may be a relative reference`() throws {
         let error = try IETF.RFC.`6749`.Token.Error(
             decoding: Array(utf8: #"{"error":"invalid_grant","error_uri":"/errors/invalid_grant"}"#)
@@ -160,7 +160,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
         #expect(error.uri?.value == "/errors/invalid_grant")
     }
 
-    @Test(arguments: ["a b", "a\\\"b", "caf\u{E9}"])
+    @Test(.tags(.`section A.9`, .`rule error-uri`), arguments: ["a b", "a\\\"b", "caf\u{E9}"])
     func `A.9 an error URI with a space, a quotation mark or a non-ASCII letter is refused`(escaped: String) {
         #expect(throws: IETF.RFC.`6749`.Error.self) {
             try IETF.RFC.`6749`.Token.Error(
@@ -169,7 +169,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section B`))
     func `appendix B the example value is written and read`() throws {
         let request = try IETF.RFC.`6749`.Client.Request(
             extensions: [.init(name: "value", value: Self.appendix)]
@@ -178,7 +178,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
         #expect(try IETF.RFC.`6749`.Client.Request(body: request.body) == request)
     }
 
-    @Test
+    @Test(.tags(.`section 1.9`))
     func `1.9 and erratum 5708 extensions are kept twice and their names are case sensitive`() throws {
         let body = "grant_type=client_credentials&audience=a&audience=b&Scope=c"
         let request = try IETF.RFC.`6749`.Client.Request(body: body)
@@ -193,7 +193,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
         #expect(request.body == body)
     }
 
-    @Test(arguments: ["-1", "1.5"])
+    @Test(.tags(.`section A.14`, .`rule expires-in`), arguments: ["-1", "1.5"])
     func `A.14 expires_in refuses a negative and a fractional number when read`(number: String) {
         #expect(throws: IETF.RFC.`6749`.Error.self) {
             try IETF.RFC.`6749`.Token.Response(
@@ -202,14 +202,14 @@ struct `IETF.RFC.6749.Grammar Tests` {
         }
     }
 
-    @Test(arguments: [Duration.seconds(-1), Duration.milliseconds(1500)])
+    @Test(.tags(.`section A.14`, .`rule expires-in`), arguments: [Duration.seconds(-1), Duration.milliseconds(1500)])
     func `A.14 expires_in refuses a negative and a fractional number when written`(lifetime: Duration) {
         #expect(throws: IETF.RFC.`6749`.Error.self) {
             try IETF.RFC.`6749`.Token.Response(accessToken: .init("a"), tokenType: .bearer, expiresIn: lifetime)
         }
     }
 
-    @Test
+    @Test(.tags(.`section A.14`, .`rule expires-in`))
     func `A.14 expires_in holds the largest 64-bit number of seconds and refuses a longer one`() throws {
         let longest = try IETF.RFC.`6749`.Token.Response(
             accessToken: .init("a"),
@@ -235,7 +235,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
         #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.Client.Secret(value) }
     }
 
-    @Test
+    @Test(.tags(.`section 3.3`, .`section A.4`, .`rule scope`, .`rule scope-token`))
     func `A.4 a scope holds at least one token`() {
         #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.Scope([]) }
     }

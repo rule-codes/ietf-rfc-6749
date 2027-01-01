@@ -36,7 +36,7 @@ extension `IETF.RFC.6749.Client.Authentication Tests` {
 
 extension `IETF.RFC.6749.Client.Authentication Tests`.Unit {
 
-    @Test
+    @Test(.tags(.`section 2.3.1`))
     func `2.3.1 client credentials are read from the body of the RFC refresh request`() throws {
         let body = `IETF.RFC.6749.Client.Authentication Tests`.authenticated
         let password = try `IETF.RFC.6749.Client.Authentication Tests`.password()
@@ -44,7 +44,7 @@ extension `IETF.RFC.6749.Client.Authentication Tests`.Unit {
         #expect(try IETF.RFC.`6749`.Client.Authentication(authorization: nil, body: body) == .body(password))
     }
 
-    @Test
+    @Test(.tags(.`section 2.3.1`, .`section 3.2.1`))
     func `2.3.1 client credentials are written beside each request`() throws {
         let password = try `IETF.RFC.6749.Client.Authentication Tests`.password()
         let refresh = try IETF.RFC.`6749`.Token.Refresh.Request(refreshToken: .init("tGzv3JOkF0XG5Qx2TlKWIA"))
@@ -60,7 +60,7 @@ extension `IETF.RFC.6749.Client.Authentication Tests`.Unit {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 2.3`, .`section 2.3.1`, .`section 3.2.1`))
     func `2.3 the RFC Basic field is one method of authentication`() throws {
         let authentication = try IETF.RFC.`6749`.Client.Authentication(
             authorization: `IETF.RFC.6749.Client.Authentication Tests`.basic,
@@ -70,7 +70,7 @@ extension `IETF.RFC.6749.Client.Authentication Tests`.Unit {
         #expect(authentication?.scheme == .basic)
     }
 
-    @Test
+    @Test(.tags(.`section 2.3`))
     func `2.3 Basic beside a secret in the body is an invalid request`() {
         let refusal = `IETF.RFC.6749.Client.Authentication Tests`.refusal(
             of: `IETF.RFC.6749.Client.Authentication Tests`.authenticated,
@@ -79,18 +79,21 @@ extension `IETF.RFC.6749.Client.Authentication Tests`.Unit {
         #expect(refusal?.code == .invalidRequest)
     }
 
-    @Test(arguments: [
-        "refresh_token=abc",
-        "grant_type=refresh_token",
-        "grant_type=refresh_token&refresh_token=a&refresh_token=b",
-        "grant_type=refresh_token&refresh_token=%C3%A9",
-        "grant_type=a%20b&refresh_token=abc",
-    ])
+    @Test(
+        .tags(.`section 5.2`),
+        arguments: [
+            "refresh_token=abc",
+            "grant_type=refresh_token",
+            "grant_type=refresh_token&refresh_token=a&refresh_token=b",
+            "grant_type=refresh_token&refresh_token=%C3%A9",
+            "grant_type=a%20b&refresh_token=abc",
+        ]
+    )
     func `5.2 a missing, repeated or malformed parameter is an invalid request`(body: String) {
         #expect(`IETF.RFC.6749.Client.Authentication Tests`.refusal(of: body)?.code == .invalidRequest)
     }
 
-    @Test
+    @Test(.tags(.`section 5.2`))
     func `5.2 another grant type is unsupported and a malformed scope is invalid`() {
         #expect(
             `IETF.RFC.6749.Client.Authentication Tests`.refusal(of: "grant_type=password")?.code == .unsupportedGrantType
@@ -102,7 +105,7 @@ extension `IETF.RFC.6749.Client.Authentication Tests`.Unit {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 5.1`, .`section 5.2`))
     func `5.2 the status is 400, and 401 with a challenge when an invalid client used Authorization`() throws {
         let client = try IETF.RFC.`6749`.Token.Error(code: .invalidClient)
         let challenge = try IETF.RFC.`9110`.Authentication.Challenge(scheme: .basic, realm: "token")
@@ -118,7 +121,7 @@ extension `IETF.RFC.6749.Client.Authentication Tests`.Unit {
         #expect(IETF.RFC.`6749`.Token.Response.status == .ok)
     }
 
-    @Test
+    @Test(.tags(.`section 5.1`, .`section 5.2`))
     func `5.1 and 5.2 both answers carry the header fields of the RFC example`() throws {
         let expected: [IETF.RFC.`9110`.Field] = [
             .init(name: .contentType, value: try .init("application/json;charset=UTF-8")),
@@ -141,9 +144,12 @@ extension `IETF.RFC.6749.Client.Authentication Tests`.Unit {
         }
     }
 
-    @Test(arguments: [
-        IETF.RFC.`6749`.Token.Error.Code.invalidClient, .unauthorizedClient, .unsupportedGrantType, .invalidScope,
-    ])
+    @Test(
+        .tags(.`section 5.2`),
+        arguments: [
+            IETF.RFC.`6749`.Token.Error.Code.invalidClient, .unauthorizedClient, .unsupportedGrantType, .invalidScope,
+        ]
+    )
     func `5.2 each error code is written and read`(code: IETF.RFC.`6749`.Token.Error.Code) throws {
         let error = try IETF.RFC.`6749`.Token.Error(code: code)
         #expect(String(decoding: error.encoded(), as: UTF8.self) == #"{"error":"\#(code.rawValue)"}"#)
@@ -153,7 +159,7 @@ extension `IETF.RFC.6749.Client.Authentication Tests`.Unit {
 
 extension `IETF.RFC.6749.Client.Authentication Tests`.`Edge Case` {
 
-    @Test
+    @Test(.tags(.`section 2.3.1`))
     func `2.3.1 a client_id without client_secret is no password`() throws {
         let body = `IETF.RFC.6749.Client.Authentication Tests`.refresh + "&client_id=s6BhdRkqt3"
         #expect(try IETF.RFC.`6749`.Client.Password(body: body) == nil)
@@ -163,7 +169,7 @@ extension `IETF.RFC.6749.Client.Authentication Tests`.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 2.3`))
     func `2.3 another client_id beside Basic, and a malformed Basic field, are refused`() {
         let other = `IETF.RFC.6749.Client.Authentication Tests`.refusal(
             of: `IETF.RFC.6749.Client.Authentication Tests`.refresh + "&client_id=other",
@@ -177,7 +183,7 @@ extension `IETF.RFC.6749.Client.Authentication Tests`.`Edge Case` {
         #expect(malformed?.code == .invalidClient)
     }
 
-    @Test
+    @Test(.tags(.`section 3.2`))
     func `3.2 credentials the request already holds otherwise are not written twice`() throws {
         let password = try `IETF.RFC.6749.Client.Authentication Tests`.password()
         let request = try IETF.RFC.`6749`.Client.Request(clientID: .init("other"))
@@ -199,7 +205,7 @@ extension `IETF.RFC.6749.Client.Authentication Tests`.`Edge Case` {
         #expect(response.accessToken.rawValue == "a")
     }
 
-    @Test
+    @Test(.tags(.`section 2.3.2`))
     func `2.3.2 another scheme is named and its credentials are not read`() throws {
         let authentication = try IETF.RFC.`6749`.Client.Authentication(
             authorization: "Bearer mF_9.B5f-4.1JqM",

@@ -4,14 +4,14 @@ import Testing
 @Suite
 struct `IETF.RFC.6749.Token.Refresh.Request Tests` {
 
-    @Test
+    @Test(.tags(.`section 6`))
     func `6 a refresh request is written as the RFC writes it, and read back`() throws {
         let request = try IETF.RFC.`6749`.Token.Refresh.Request(refreshToken: .init("tGzv3JOkF0XG5Qx2TlKWIA"))
         #expect(request.body == "grant_type=refresh_token&refresh_token=tGzv3JOkF0XG5Qx2TlKWIA")
         #expect(try IETF.RFC.`6749`.Token.Refresh.Request(body: request.body) == request)
     }
 
-    @Test
+    @Test(.tags(.`section 6`))
     func `scope, client and extensions follow the token and come back`() throws {
         let request = try IETF.RFC.`6749`.Token.Refresh.Request(
             refreshToken: .init("r"),

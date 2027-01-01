@@ -21,7 +21,27 @@ struct `IETF.RFC.6749.Alphabet Tests` {
         )
     }
 
-    @Test
+    @Test(
+        .tags(
+            .`section 2.2`,
+            .`section A`,
+            .`section A.1`,
+            .`section A.2`,
+            .`section A.5`,
+            .`section A.11`,
+            .`section A.12`,
+            .`section A.17`,
+            .`rule NQCHAR`,
+            .`rule NQSCHAR`,
+            .`rule VSCHAR`,
+            .`rule access-token`,
+            .`rule client-id`,
+            .`rule client-secret`,
+            .`rule code`,
+            .`rule refresh-token`,
+            .`rule state`
+        )
+    )
     func `A.1, A.2, A.5, A.11, A.12 and A.17 hold every VSCHAR and nothing else`() {
         #expect(Self.taken { value throws(IETF.RFC.`6749`.Error) in _ = try IETF.RFC.`6749`.Client.Identifier(value) } == Self.visible)
         #expect(Self.taken { value throws(IETF.RFC.`6749`.Error) in _ = try IETF.RFC.`6749`.Client.Secret(value) } == Self.visible)
@@ -31,7 +51,24 @@ struct `IETF.RFC.6749.Alphabet Tests` {
         #expect(Self.taken { value throws(IETF.RFC.`6749`.Error) in _ = try IETF.RFC.`6749`.Token.Refresh(value) } == Self.visible)
     }
 
-    @Test
+    @Test(
+        .tags(
+            .`section 3.3`,
+            .`section 8.5`,
+            .`section A`,
+            .`section A.4`,
+            .`section A.7`,
+            .`section A.8`,
+            .`rule NQCHAR`,
+            .`rule NQSCHAR`,
+            .`rule VSCHAR`,
+            .`rule error`,
+            .`rule error-char`,
+            .`rule error-description`,
+            .`rule scope`,
+            .`rule scope-token`
+        )
+    )
     func `A.4, A.7 and A.8 hold every NQCHAR or NQSCHAR and nothing else`() {
         #expect(Self.taken { value throws(IETF.RFC.`6749`.Error) in _ = try IETF.RFC.`6749`.Scope.Token(value) } == Self.quotable.subtracting([0x20]))
         #expect(Self.taken { value throws(IETF.RFC.`6749`.Error) in _ = try IETF.RFC.`6749`.Authorization.Error.Code(value) } == Self.quotable)
@@ -48,7 +85,7 @@ struct `IETF.RFC.6749.Alphabet Tests` {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 8.2`, .`section 8.4`, .`section A.3`, .`section A.18`, .`rule name-char`, .`rule param-name`, .`rule response-char`, .`rule response-name`, .`rule response-type`))
     func `A.3 and A.18 hold every character of a response name and a parameter name and nothing else`() {
         #expect(
             Self.taken { value throws(IETF.RFC.`6749`.Error) in _ = try IETF.RFC.`6749`.Authorization.Response.Kind(value) }
@@ -61,7 +98,24 @@ struct `IETF.RFC.6749.Alphabet Tests` {
         )
     }
 
-    @Test
+    @Test(
+        .tags(
+            .`section 8.5`,
+            .`section A.5`,
+            .`section A.7`,
+            .`section A.8`,
+            .`section A.11`,
+            .`section A.12`,
+            .`section A.17`,
+            .`rule access-token`,
+            .`rule code`,
+            .`rule error`,
+            .`rule error-char`,
+            .`rule error-description`,
+            .`rule refresh-token`,
+            .`rule state`
+        )
+    )
     func `A.5, A.7, A.8, A.11, A.12 and A.17 hold at least one character`() {
         #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.State("") }
         #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.Authorization.Code("") }
@@ -71,7 +125,7 @@ struct `IETF.RFC.6749.Alphabet Tests` {
         #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`6749`.Token.Error(code: .invalidGrant, description: "") }
     }
 
-    @Test
+    @Test(.tags(.`section 4.4.3`))
     func `4.4.3 the answer to client credentials is read without a refresh token`() throws {
         let json = """
             {
@@ -87,7 +141,7 @@ struct `IETF.RFC.6749.Alphabet Tests` {
         #expect(response.extensions == ["example_parameter": "example_value"])
     }
 
-    @Test
+    @Test(.tags(.`section 5.1`))
     func `5.1 the order of the members does not matter`() throws {
         let one = #"{"access_token":"a","token_type":"Bearer","expires_in":60,"scope":"read"}"#
         let other = #"{"scope":"read","expires_in":60,"token_type":"Bearer","access_token":"a"}"#
@@ -97,7 +151,7 @@ struct `IETF.RFC.6749.Alphabet Tests` {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 3.2`))
     func `3.2 a parameter without a value is omitted from a token request too`() throws {
         let request = try IETF.RFC.`6749`.Token.Request(body: "grant_type=authorization_code&code=a&client_id=&redirect_uri=&x=")
         #expect(request.clientID == nil)
