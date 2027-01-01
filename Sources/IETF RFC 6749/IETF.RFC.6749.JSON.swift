@@ -9,7 +9,7 @@ extension IETF.RFC.`6749` {
 extension IETF.RFC.`6749`.JSON {
 
     static func object(
-        decoding bytes: some Swift::Sequence<UInt8>
+        decoding bytes: some Swift::Sequence<Byte>
     ) throws(IETF.RFC.`6749`.Error) -> IETF.RFC.`8259`.Object {
         let parsed =
             bytes.withContiguousStorageIfAvailable { value(unsafe $0.span) }
@@ -24,14 +24,12 @@ extension IETF.RFC.`6749`.JSON {
     }
 
     private static func value(
-        _ text: borrowing Swift::Span<UInt8>
+        _ text: borrowing Swift::Span<Byte>
     ) -> Result<IETF.RFC.`8259`.Value, IETF.RFC.`8259`.Error> {
-        text.bytes { bytes in
-            do throws(IETF.RFC.`8259`.Error) {
-                return .success(try IETF.RFC.`8259`.Decode.parse(bytes))
-            } catch {
-                return .failure(error)
-            }
+        do throws(IETF.RFC.`8259`.Error) {
+            return .success(try IETF.RFC.`8259`.Decode.parse(text))
+        } catch {
+            return .failure(error)
         }
     }
 
@@ -82,7 +80,7 @@ extension IETF.RFC.`6749`.JSON {
         ]
     }
 
-    static func encode(_ object: IETF.RFC.`8259`.Object) -> [UInt8] {
+    static func encode(_ object: IETF.RFC.`8259`.Object) -> [Byte] {
         IETF.RFC.`8259`.Encode.encode(.object(object))
     }
 }

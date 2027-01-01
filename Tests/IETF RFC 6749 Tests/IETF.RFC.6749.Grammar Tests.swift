@@ -1,3 +1,4 @@
+import Byte
 import IETF_RFC_6749
 import Testing
 
@@ -13,7 +14,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
     @Test(arguments: ["example", "urn:ietf:params:oauth:token-type:jwt", "http://example.com/token-type"])
     func `5.1, 8.1 and A.13 a token type is a type name or a URI reference`(type: String) throws {
         let response = try IETF.RFC.`6749`.Token.Response(
-            decoding: Array("{\"access_token\":\"a\",\"token_type\":\"\(type)\"}".utf8)
+            decoding: Array(utf8: "{\"access_token\":\"a\",\"token_type\":\"\(type)\"}")
         )
         #expect(response.tokenType.rawValue == type)
         #expect(try IETF.RFC.`6749`.Token.Kind(type.uppercased()) == response.tokenType)
@@ -70,7 +71,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
         #expect(request.extensions == [.init(name: "ok", value: "4")])
 
         let response = try IETF.RFC.`6749`.Token.Response(
-            decoding: Array(#"{"access_token":"a","token_type":"Bearer","":1,"a b":2,"ok":3}"#.utf8)
+            decoding: Array(utf8: #"{"access_token":"a","token_type":"Bearer","":1,"a b":2,"ok":3}"#)
         )
         #expect(response.extensions.keys == ["ok"])
     }
@@ -154,7 +155,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
     @Test
     func `A.9 an error URI may be a relative reference`() throws {
         let error = try IETF.RFC.`6749`.Token.Error(
-            decoding: Array(#"{"error":"invalid_grant","error_uri":"/errors/invalid_grant"}"#.utf8)
+            decoding: Array(utf8: #"{"error":"invalid_grant","error_uri":"/errors/invalid_grant"}"#)
         )
         #expect(error.uri?.value == "/errors/invalid_grant")
     }
@@ -163,7 +164,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
     func `A.9 an error URI with a space, a quotation mark or a non-ASCII letter is refused`(escaped: String) {
         #expect(throws: IETF.RFC.`6749`.Error.self) {
             try IETF.RFC.`6749`.Token.Error(
-                decoding: Array("{\"error\":\"invalid_grant\",\"error_uri\":\"\(escaped)\"}".utf8)
+                decoding: Array(utf8: "{\"error\":\"invalid_grant\",\"error_uri\":\"\(escaped)\"}")
             )
         }
     }
@@ -196,7 +197,7 @@ struct `IETF.RFC.6749.Grammar Tests` {
     func `A.14 expires_in refuses a negative and a fractional number when read`(number: String) {
         #expect(throws: IETF.RFC.`6749`.Error.self) {
             try IETF.RFC.`6749`.Token.Response(
-                decoding: Array("{\"access_token\":\"a\",\"token_type\":\"Bearer\",\"expires_in\":\(number)}".utf8)
+                decoding: Array(utf8: "{\"access_token\":\"a\",\"token_type\":\"Bearer\",\"expires_in\":\(number)}")
             )
         }
     }

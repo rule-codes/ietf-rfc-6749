@@ -1,3 +1,4 @@
+import Byte
 import IETF_RFC_6749
 import Testing
 
@@ -132,7 +133,7 @@ extension `IETF.RFC.6749.Client.Authentication Tests`.Unit {
     @Test
     func `8.2 an error keeps its extension parameters`() throws {
         let json = #"{"error":"invalid_request","example_parameter":"example_value"}"#
-        let error = try IETF.RFC.`6749`.Token.Error(decoding: Array(json.utf8))
+        let error = try IETF.RFC.`6749`.Token.Error(decoding: Array(utf8: json))
         #expect(error.extensions == ["example_parameter": "example_value"])
         #expect(try IETF.RFC.`6749`.Token.Error(decoding: error.encoded()) == error)
         #expect(throws: IETF.RFC.`6749`.Error.repeatedParameter("error")) {
@@ -189,12 +190,12 @@ extension `IETF.RFC.6749.Client.Authentication Tests`.`Edge Case` {
     func `5.1 and 5.2 a repeated member the RFC defines is refused and another is not`() throws {
         let token = #""access_token":"a","token_type":"Bearer""#
         #expect(throws: IETF.RFC.`6749`.Error.repeatedParameter("access_token")) {
-            try IETF.RFC.`6749`.Token.Response(decoding: Array("{\(token),\"access_token\":\"b\"}".utf8))
+            try IETF.RFC.`6749`.Token.Response(decoding: Array(utf8: "{\(token),\"access_token\":\"b\"}"))
         }
         #expect(throws: IETF.RFC.`6749`.Error.repeatedParameter("error")) {
-            try IETF.RFC.`6749`.Token.Error(decoding: Array(#"{"error":"a","error":"b"}"#.utf8))
+            try IETF.RFC.`6749`.Token.Error(decoding: Array(utf8: #"{"error":"a","error":"b"}"#))
         }
-        let response = try IETF.RFC.`6749`.Token.Response(decoding: Array("{\(token),\"x\":1,\"x\":2}".utf8))
+        let response = try IETF.RFC.`6749`.Token.Response(decoding: Array(utf8: "{\(token),\"x\":1,\"x\":2}"))
         #expect(response.accessToken.rawValue == "a")
     }
 

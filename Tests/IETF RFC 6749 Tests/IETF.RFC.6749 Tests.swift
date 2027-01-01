@@ -1,3 +1,4 @@
+import Byte
 import IETF_RFC_6749
 import Testing
 
@@ -13,7 +14,7 @@ extension `IETF.RFC.6749 Tests` {
         try IETF.RFC.`3986`.URI(string)
     }
 
-    static func text(_ bytes: [UInt8]) -> String {
+    static func text(_ bytes: [Byte]) -> String {
         String(decoding: bytes, as: UTF8.self)
     }
 }
@@ -124,7 +125,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
               "example_parameter":"example_value"
             }
             """
-        let response = try IETF.RFC.`6749`.Token.Response(decoding: Array(json.utf8))
+        let response = try IETF.RFC.`6749`.Token.Response(decoding: Array(utf8: json))
         #expect(response.accessToken.rawValue == "2YotnFZFEjr1zCsicMWpAA")
         #expect(response.tokenType.rawValue == "example")
         #expect(response.expiresIn == .seconds(3600))
@@ -160,7 +161,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
               "error":"invalid_request"
             }
             """
-        let error = try IETF.RFC.`6749`.Token.Error(decoding: Array(json.utf8))
+        let error = try IETF.RFC.`6749`.Token.Error(decoding: Array(utf8: json))
         #expect(error.code == .invalidRequest)
         #expect(error.description == nil)
         #expect(error.uri == nil)
@@ -235,7 +236,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
         #expect(try IETF.RFC.`6749`.Authorization.Request(query: request.query).scope == scope)
 
         let response = try IETF.RFC.`6749`.Token.Response(
-            decoding: Array(#"{"access_token":"a","token_type":"Bearer","scope":"read write"}"#.utf8)
+            decoding: Array(utf8: #"{"access_token":"a","token_type":"Bearer","scope":"read write"}"#)
         )
         #expect(response.scope?.tokens.map(\.rawValue) == ["read", "write"])
         #expect(response.tokenType == .bearer)
@@ -381,21 +382,21 @@ extension `IETF.RFC.6749 Tests`.`Edge Case` {
     @Test
     func `token response JSON with a missing or mistyped member is refused`() {
         #expect(throws: IETF.RFC.`6749`.Error.missingParameter("token_type")) {
-            try IETF.RFC.`6749`.Token.Response(decoding: Array(#"{"access_token":"a"}"#.utf8))
+            try IETF.RFC.`6749`.Token.Response(decoding: Array(utf8: #"{"access_token":"a"}"#))
         }
         #expect(throws: IETF.RFC.`6749`.Error.self) {
-            try IETF.RFC.`6749`.Token.Response(decoding: Array(#"{"access_token":1,"token_type":"Bearer"}"#.utf8))
+            try IETF.RFC.`6749`.Token.Response(decoding: Array(utf8: #"{"access_token":1,"token_type":"Bearer"}"#))
         }
         #expect(throws: IETF.RFC.`6749`.Error.self) {
             try IETF.RFC.`6749`.Token.Response(
-                decoding: Array(#"{"access_token":"a","token_type":"Bearer","expires_in":"3600"}"#.utf8)
+                decoding: Array(utf8: #"{"access_token":"a","token_type":"Bearer","expires_in":"3600"}"#)
             )
         }
         #expect(throws: IETF.RFC.`6749`.Error.notAnObject) {
-            try IETF.RFC.`6749`.Token.Response(decoding: Array("[]".utf8))
+            try IETF.RFC.`6749`.Token.Response(decoding: Array(utf8: "[]"))
         }
         #expect(throws: IETF.RFC.`6749`.Error.self) {
-            try IETF.RFC.`6749`.Token.Response(decoding: Array("{".utf8))
+            try IETF.RFC.`6749`.Token.Response(decoding: Array(utf8: "{"))
         }
     }
 }
@@ -421,7 +422,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
     func `a token response whose scope is empty states no scope`() throws {
         let sent = #"{"access_token":"a","token_type":"Bearer","expires_in":7200,"scope":""}"#
 
-        #expect(try IETF.RFC.`6749`.Token.Response(decoding: sent.utf8).scope == nil)
+        #expect(try IETF.RFC.`6749`.Token.Response(decoding: Array(utf8: sent)).scope == nil)
     }
 
     @Test
@@ -451,7 +452,7 @@ extension `IETF.RFC.6749 Tests`.Unit {
 
     @Test
     func `a response reads the same from bytes with and without contiguous storage`() throws {
-        let bytes = Array(#"{"access_token":"a","token_type":"Bearer"}"#.utf8)
+        let bytes = Array(utf8: #"{"access_token":"a","token_type":"Bearer"}"#)
         #expect(
             try IETF.RFC.`6749`.Token.Response(decoding: bytes)
                 == IETF.RFC.`6749`.Token.Response(decoding: bytes.lazy.map { $0 })
@@ -580,5 +581,13 @@ extension `IETF.RFC.6749 Tests`.Unit {
         let request = try IETF.RFC.`6749`.Authorization.Request(clientID: .init("abc"))
         let uri = request.uri(endpoint: try `IETF.RFC.6749 Tests`.uri("https://server.example.com/authorize?"))
         #expect(uri.value == "https://server.example.com/authorize?response_type=code&client_id=abc")
+    }
+
+    @Test
+    func `a token answer reads the same from octets and from their bit patterns`() throws {
+        let response = #"{"access_token":"a","token_type":"Bearer"}"#
+        #expect(try IETF.RFC.`6749`.Token.Response(decoding: response.utf8) == .init(decoding: Array(utf8: response)))
+        let error = #"{"error":"invalid_grant"}"#
+        #expect(try IETF.RFC.`6749`.Token.Error(decoding: error.utf8) == .init(decoding: Array(utf8: error)))
     }
 }

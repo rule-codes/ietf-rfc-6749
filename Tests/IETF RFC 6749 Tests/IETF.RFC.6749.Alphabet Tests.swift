@@ -1,3 +1,4 @@
+import Byte
 import IETF_RFC_6749
 import Testing
 
@@ -80,7 +81,7 @@ struct `IETF.RFC.6749.Alphabet Tests` {
               "example_parameter":"example_value"
             }
             """
-        let response = try IETF.RFC.`6749`.Token.Response(decoding: Array(json.utf8))
+        let response = try IETF.RFC.`6749`.Token.Response(decoding: Array(utf8: json))
         #expect(response.refreshToken == nil)
         #expect(response.expiresIn == .seconds(3600))
         #expect(response.extensions == ["example_parameter": "example_value"])
@@ -91,8 +92,8 @@ struct `IETF.RFC.6749.Alphabet Tests` {
         let one = #"{"access_token":"a","token_type":"Bearer","expires_in":60,"scope":"read"}"#
         let other = #"{"scope":"read","expires_in":60,"token_type":"Bearer","access_token":"a"}"#
         #expect(
-            try IETF.RFC.`6749`.Token.Response(decoding: Array(one.utf8))
-                == IETF.RFC.`6749`.Token.Response(decoding: Array(other.utf8))
+            try IETF.RFC.`6749`.Token.Response(decoding: Array(utf8: one))
+                == IETF.RFC.`6749`.Token.Response(decoding: Array(utf8: other))
         )
     }
 

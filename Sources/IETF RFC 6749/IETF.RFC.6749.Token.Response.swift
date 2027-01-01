@@ -1,3 +1,4 @@
+public import Byte
 public import IETF_RFC_9110
 
 extension IETF.RFC.`6749`.Token {
@@ -72,7 +73,7 @@ extension IETF.RFC.`6749`.Token.Response {
         return object
     }
 
-    public func encoded() -> [UInt8] {
+    public func encoded() -> [Byte] {
         IETF.RFC.`6749`.JSON.encode(json)
     }
 
@@ -99,7 +100,12 @@ extension IETF.RFC.`6749`.Token.Response {
         )
     }
 
-    public init(decoding bytes: some Swift::Sequence<UInt8>) throws(IETF.RFC.`6749`.Error) {
+    public init(decoding bytes: some Swift::Sequence<Byte>) throws(IETF.RFC.`6749`.Error) {
         try self.init(json: IETF.RFC.`6749`.JSON.object(decoding: bytes))
+    }
+
+    @_disfavoredOverload
+    public init(decoding bytes: some Swift::Sequence<UInt8>) throws(IETF.RFC.`6749`.Error) {
+        try self.init(decoding: bytes.map(Byte.init(bitPattern:)))
     }
 }
