@@ -591,12 +591,4 @@ extension `IETF.RFC.6749 Tests`.Unit {
         let uri = request.uri(endpoint: try `IETF.RFC.6749 Tests`.uri("https://server.example.com/authorize?"))
         #expect(uri.value == "https://server.example.com/authorize?response_type=code&client_id=abc")
     }
-
-    @Test
-    func `a token answer reads the same from octets and from their bit patterns`() throws {
-        let response = #"{"access_token":"a","token_type":"Bearer"}"#
-        #expect(try IETF.RFC.`6749`.Token.Response(decoding: response.utf8) == .init(decoding: Array(utf8: response)))
-        let error = #"{"error":"invalid_grant"}"#
-        #expect(try IETF.RFC.`6749`.Token.Error(decoding: error.utf8) == .init(decoding: Array(utf8: error)))
-    }
 }

@@ -98,9 +98,4 @@ extension IETF.RFC.`6749`.Token.Error {
     public init(decoding bytes: some Swift::Sequence<Byte>) throws(IETF.RFC.`6749`.Error) {
         try self.init(json: IETF.RFC.`6749`.JSON.object(decoding: bytes))
     }
-
-    @_disfavoredOverload
-    public init(decoding bytes: some Swift::Sequence<UInt8>) throws(IETF.RFC.`6749`.Error) {
-        try self.init(decoding: bytes.map(Byte.init(bitPattern:)))
-    }
 }
